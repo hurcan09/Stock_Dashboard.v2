@@ -1,3 +1,4 @@
+import StockIssues, { type Movement } from './StockIssues';
 import MaterialsPage from './MaterialsPage';
 import CountWorkflow from './CountWorkflow';
 import { Home, ActivityPage, ProfilePage, type Task } from './Operations';
@@ -12,7 +13,7 @@ type RecordBase = { id:string; branch:string; date:string; lines:Line[] };
 export type Invoice = RecordBase & {number:string; supplier:string};
 type Count = RecordBase & {title:string;authorName:string;task?:string;status?:string;approvals?:{name:string;date:string;role:string;decision:string}[]};
 type Role = 'owner'|'manager'|'employee';
-export type Inventory = {company:string;role:Role;branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
+export type Inventory = {company:string;role:Role;tracking:"manual"|"count";movements:Movement[];branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
 type Person = {id:string;name:string;email:string;role:Role;branch:string|null};
 const roles={owner:'Sistem Kurucusu',manager:'Yönetici',employee:'Çalışan'};
 const input='mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5';
@@ -71,6 +72,9 @@ function TeamPanel({data,settings,reload}:{data:Inventory;settings:boolean;reloa
     {data.role==='owner'&&data.branches.length>0&&<Form title="Kullanıcı davet et" submit="Davet kodu oluştur" action={async f=>{
       const {token}=await api('team/invite',Object.fromEntries(f));return '24 saat geçerli davet kodu: '+token;
     }}><Field name="email" label="E-posta" type="email"/>{branchField}{roleField}</Form>}
+    {settings&&data.role==='owner'&&<Form title="Stok çıkış takibi" submit="Takip yöntemini kaydet" action={async f=>{
+      await api('inventory/tracking',{tracking:f.get('tracking')});await reload();
+    }}><label>Takip yöntemi<select className={input} name="tracking" key={data.tracking} defaultValue={data.tracking}><option value="manual">Manuel çıkış kaydı</option><option value="count">Onaylı sayım farklarından tahmini çıkış</option></select></label><p className="text-sm">Değişiklik yeni işlemlere uygulanır. Önceki çıkış kayıtları saklanır.</p></Form>}
     {settings&&<Form title="Kullanıcı ayarları" submit="Hesabı güncelle" action={async f=>{
       await api('team/account',Object.fromEntries(f));location.replace('/');
     }}><Field name="email" label="E-posta" type="email" value={view.email}/><Field name="currentPassword" label="Mevcut şifre" type="password"/><Field name="password" label="Yeni şifre (isteğe bağlı)" type="password" required={false}/><p className="text-sm">Güncellemeden sonra yeniden giriş yapman gerekir.</p></Form>}
@@ -89,13 +93,14 @@ export default function InventoryPanel({page,data,reload,task,startTask}:{page:s
   const datedProducts=new Set([...data.invoices,...data.counts].filter(d=>inPeriod(d.date)).flatMap(d=>d.lines.map(l=>l.id)));
   const products=data.products.filter(p=>visible(p.branch)&&matchesProduct(p,search)&&(!period||(p.createdAt&&inPeriod(p.createdAt))||datedProducts.has(p.id)));
   const save=async(path:string,payload:object)=>{await api('inventory/'+path,payload);await reload();};
-  const title:Record<string,string>={dashboard:'Anasayfa',materials:'Malzeme Yönetimi','stock-count':'Stok Sayımı','count-history':'Sayım Geçmişi',invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler',users:'Kullanıcı Yönetimi','company-team':'Şirket ve Ekip',activities:'Sistem Aktiviteleri',profile:'Profil'};
+  const title:Record<string,string>={dashboard:'Anasayfa','stock-issues':'Stok Çıkışları',materials:'Malzeme Yönetimi','stock-count':'Stok Sayımı','count-history':'Sayım Geçmişi',invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler',users:'Kullanıcı Yönetimi','company-team':'Şirket ve Ekip',activities:'Sistem Aktiviteleri',profile:'Profil'};
   if(page==='reports')return <ReportAnalytics data={data}/>;
-  return <div className="space-y-4">
+  return <div className="space-y-4 inventory-page">
     <header className="rounded-xl bg-[#103854] p-5 text-white"><h1 className="text-2xl font-bold">{title[page]}</h1></header>
     {['materials','stock-count','count-history','invoices'].includes(page)&&<RecordFilters branches={data.branches} branch={filter} setBranch={setFilter} mode={mode} setMode={setMode} period={period} setPeriod={setPeriod} search={search} setSearch={setSearch}/>}
     {page==='dashboard'&&<Home data={data} save={save} start={startTask}/>}
     {page==='activities'&&<ActivityPage/>}
+    {page==='stock-issues'&&<StockIssues data={data} save={save}/>}
     {page==='profile'&&<ProfilePage/>}
     {(page==='users'||page==='company-team')&&<TeamPanel data={data} settings={page==='company-team'} reload={reload}/>}
     {page==='materials'&&<MaterialsPage key={filter+'|'+period+'|'+search} data={data} products={products} initialBranch={filter} save={save}/>}

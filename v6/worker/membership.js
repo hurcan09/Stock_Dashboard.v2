@@ -1,11 +1,12 @@
 export function membership(db, digest) {
   const query = (sql,...args) => db.prepare(sql).bind(...args);
   const get = id => query('SELECT c.id,c.name,t.role,t.branch FROM v6_team t JOIN v6_companies c ON c.id=t.company WHERE t.member=?',id).first();
-  function create(id,name) {
+  function create(id,name,tracking) {
     const company = crypto.randomUUID();
     return [
       query('INSERT INTO v6_companies VALUES(?,?)',company,name),
-      query('INSERT INTO v6_team(member,company,role) VALUES(?,?,?)',id,company,'owner')
+      query('INSERT INTO v6_team(member,company,role) VALUES(?,?,?)',id,company,'owner'),
+      query('INSERT INTO v6_inventory(company,data) VALUES(?,?)',company,JSON.stringify({tracking,branches:[],products:[],invoices:[],counts:[]}))
     ];
   }
   async function accept(token,email,id) {

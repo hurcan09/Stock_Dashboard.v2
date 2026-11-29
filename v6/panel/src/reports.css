@@ -10,3 +10,12 @@
 .ege-waves{background-color:#103854;background-image:repeating-radial-gradient(ellipse at 18% 0%,transparent 0 36px,#48bcf222 38px 39px,transparent 41px 62px),linear-gradient(130deg,#103854,#135369)}
 .ege-waves-side{background-size:290px 520px,cover}
 .ege-waves-footer{background-size:850px 110px,cover;background-image:repeating-radial-gradient(ellipse at 90% 115%,transparent 0 26px,#48bcf222 28px 29px,transparent 31px 46px),linear-gradient(90deg,#103854,#135369)}
+
+@media (prefers-reduced-motion: no-preference) {
+ .inventory-page { animation: inventory-enter .24s ease-out both; }
+ .report-dialog[open] { animation: dialog-enter .22s ease-out both; }
+ .report-dialog[open]::backdrop { animation: backdrop-enter .22s ease-out both; }
+}
+@keyframes inventory-enter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+@keyframes dialog-enter { from { opacity:0; transform:translateY(8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes backdrop-enter { from { opacity:0; } to { opacity:1; } }

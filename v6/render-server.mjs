@@ -24,6 +24,8 @@ try {
 
 sqlite.exec(readFileSync(new URL('./drizzle/0004_operations.sql',import.meta.url),'utf8'));
 
+sqlite.exec(readFileSync(new URL('./drizzle/0005_google.sql',import.meta.url),'utf8'));
+
 const DB = {
   prepare(sql) {
     const statement = sqlite.prepare(sql);
@@ -65,8 +67,11 @@ createServer(async (incoming,outgoing) => {
       method:incoming.method,headers:incoming.headers,
       body:['GET','HEAD'].includes(incoming.method)?undefined:Buffer.concat(chunks)
     });
-    const response = await app.fetch(request,{DB});
-    outgoing.writeHead(response.status,Object.fromEntries(response.headers));
+    const response = await app.fetch(request,{DB,GOOGLE_CLIENT_ID:process.env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:process.env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:process.env.GOOGLE_REDIRECT_URI});
+    const headers=Object.fromEntries(response.headers);
+    const cookies=response.headers.getSetCookie();
+    if(cookies.length)headers['set-cookie']=cookies;
+    outgoing.writeHead(response.status,headers);
     outgoing.end(incoming.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     console.error('V6 request failed',error.name);

@@ -1,3 +1,4 @@
+import { googleAuth, googleEnabled } from './google.js';
 import { operationsApi,logActivity,profile } from './operations.js';
 import { ensureFixture, inventoryApi, readInventory } from './inventory.js';
 import { membership } from './membership.js';
@@ -22,6 +23,22 @@ export default {async fetch(req,env){
  if(path==='/gate.css')return send(css,'text/css');
  const token=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)ege_v6=([a-f0-9]{64})/)?.[1];
  const session=token?await db.prepare('SELECT member FROM sessions WHERE token=? AND expires>?').bind(await digest(token),Date.now()).first():null;
+ async function establishSession(id,action,redirect=false,google=true){
+  const raw=random(32);
+  await db.batch([
+   db.prepare('DELETE FROM sessions WHERE expires<=? OR token=?').bind(Date.now(),await digest(token||'')),
+   db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await digest(raw),id,Date.now()+28800000)
+  ]);
+  await profile(db,id).catch(console.error);
+  await logActivity(db,await memberships.get(id),id,'Oturum',action).catch(console.error);
+  const headers=new Headers(cookie(raw,28800));
+  headers.set('Cache-Control','no-store');
+  if(google)headers.append('Set-Cookie','ege_google=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+  if(redirect){headers.set('Location','/');return new Response(null,{status:303,headers});}
+  return Response.json({},{headers});
+ }
+ if(path==='/api/google/config')return json({enabled:googleEnabled(env)});
+ if(path.startsWith('/api/google/'))return googleAuth(req,env,path,{random,digest,memberships,establishSession,accounts});
  const knownDemo=session&&accounts.find(a=>a.id===session.member);
  if(knownDemo)await ensureFixture(db,knownDemo.email);
  if(path==='/api/profile'||path==='/api/activities')return operationsApi(db,req,path,session?.member,session&&await memberships.get(session.member));
@@ -32,7 +49,7 @@ export default {async fetch(req,env){
   const response=await inventoryApi(db,member,user,req,path);
   const action={
    branches:['company-team','Şube açtı'],products:['materials','Malzeme ekledi'],import:['materials','Excel’den malzeme aktardı'],
-   invoices:['invoices','Fatura kaydetti'],counts:['stock-count','Sayımı onaya gönderdi'],
+   issues:['stock-issues','Stok çıkışı kaydetti'],tracking:['company-team','Stok takip yöntemini güncelledi'],invoices:['invoices','Fatura kaydetti'],counts:['stock-count','Sayımı onaya gönderdi'],
    approve:['stock-count','Sayımı onayladı'],reject:['stock-count','Sayımı düzeltmeye gönderdi'],
    tasks:['dashboard','Sayım görevi kaydetti'],notes:['dashboard','Duyuru yayımladı']
   }[path.split('/').at(-1)];
@@ -104,17 +121,14 @@ export default {async fetch(req,env){
    const companyName=String(p.companyName||'').trim();
    const inviteCode=String(p.inviteCode||'').trim();
    if(companyName.length>100||Boolean(companyName)===Boolean(inviteCode))return json({error:'Şirket adı girin veya davet kodu kullanın.'},400);
-   const changes=companyName?memberships.create(u.id,companyName):await memberships.accept(inviteCode,email,u.id);
+   const changes=companyName?memberships.create(u.id,companyName,p.tracking==='count'?'count':'manual'):await memberships.accept(inviteCode,email,u.id);
    if(!changes)return json({error:'Davet geçersiz, kullanılmış veya bu e-postaya ait değil.'},403);
    try{await db.batch([db.prepare('INSERT INTO members VALUES(?,?,?,?,?)').bind(u.id,email,name,salt,u.hash),...changes]);}
    catch{return json({error:'Hesap oluşturulamadı. E-posta veya daveti kontrol edin.'},409);}
   }else{
    const derived=await derive(pw,(u||accounts[0]).salt);if(!u||derived!==u.hash)return json({error:'E-posta veya şifre hatalı.'},401);
   }
-  const raw=random(32);await db.batch([db.prepare('DELETE FROM sessions WHERE expires<=? OR token=?').bind(Date.now(),await digest(token||'')),db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await digest(raw),u.id,Date.now()+28800000)]);
-  await profile(db,u.id).catch(console.error);
-  await logActivity(db,await memberships.get(u.id),u.id,'Oturum',path==='/api/register'?'Hesap oluşturdu':'Giriş yaptı').catch(console.error);
-  return json({},200,cookie(raw,28800));
+  return establishSession(u.id,path==='/api/register'?'Hesap oluşturdu':'Giriş yaptı',false,false);
  }
  if(path==='/api/me'){
   if(!session)return json({},401);

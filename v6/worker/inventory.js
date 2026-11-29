@@ -51,6 +51,8 @@ const productFields=['barcode','gtin','serial','category','subcategory'];
 export async function inventoryApi(db,member,user,req,path){
  if(!member)return error(403,'Önce bir şirkete katılın.');
  const {state,revision}=await readInventory(db,member.id);
+ state.movements??=[];
+ state.tracking??='manual';
  state.tasks??=[];
  state.notes??=[];
  let affectedBranch=null;
@@ -58,7 +60,8 @@ export async function inventoryApi(db,member,user,req,path){
  const accessible=id=>owner||id===member.branch;
  if(req.method==='GET'&&path==='/api/inventory'){
   return result({
-   company:member.name,role:member.role,
+   company:member.name,role:member.role,tracking:state.tracking,
+   movements:state.movements.filter(row=>accessible(row.branch)&&(owner||manager||row.author===user.id)),
    branches:state.branches.filter(row=>accessible(row.id)),
    products:state.products.filter(row=>accessible(row.branch)),
    invoices:state.invoices.filter(row=>accessible(row.branch)&&(owner||manager)),
@@ -71,7 +74,13 @@ export async function inventoryApi(db,member,user,req,path){
  const data=await req.json().catch(()=>null);
  if(!data||typeof data!=='object')return error(400,'Formu kontrol edin.');
  const id=crypto.randomUUID(),branch=state.branches.find(row=>row.id===data.branch);
- if(path==='/api/inventory/notes'){
+ if(path==='/api/inventory/tracking'){
+  if(!owner)return error(403,'Kurucu yetkisi gerekir.');
+  if(!['manual','count'].includes(data.tracking))return error(400,'Takip yöntemini seçin.');
+  if(state.tracking!==data.tracking&&state.counts.some(c=>['manager_pending','owner_pending'].includes(c.status)))
+   return error(409,'Önce onay bekleyen sayımları sonuçlandırın.');
+  state.tracking=data.tracking;
+ }else if(path==='/api/inventory/notes'){
   if(!owner)return error(403,'Kurucu yetkisi gerekir.');
   const text=clean(data.text,1000);
   if(!text||!['daily','weekly'].includes(data.period))return error(400,'Not ve dönem zorunlu.');
@@ -102,6 +111,14 @@ export async function inventoryApi(db,member,user,req,path){
    rows.forEach((p,i)=>{p.quantity=count.lines[i].actual;count.lines[i].valuationPrice=p.price;});
    count.status='approved';
    count.approvedAt=now();
+   if(state.tracking==='count'){
+    const lines=count.lines.flatMap((line,i)=>line.expected>line.actual?[{
+     id:line.id,name:line.name,sku:rows[i].sku,barcode:rows[i].barcode,unit:rows[i].unit||'Adet',
+     quantity:line.expected-line.actual
+    }]:[]);
+    if(lines.length)state.movements.unshift({id:count.id,branch:count.branch,date:count.date,source:'count',
+     author:count.author,authorName:count.authorName,description:count.title,lines});
+   }
   }
  }else if(path==='/api/inventory/branches'){
   if(!owner)return error(403,'Şubeyi yalnızca Sistem Kurucusu oluşturabilir.');
@@ -111,7 +128,22 @@ export async function inventoryApi(db,member,user,req,path){
  }else{
   if(!branch||!accessible(branch.id))return error(403,'Bu şubeye erişiminiz yok.');
   affectedBranch=branch.id;
-  if(path==='/api/inventory/products'||path==='/api/inventory/import'){
+  if(path==='/api/inventory/issues'){
+   if(state.tracking!=='manual')return error(409,'Bu şirket sayım farklarıyla çıkış takip ediyor.');
+   const description=clean(data.description,250),recipient=clean(data.recipient);
+   if(!recipient||!Array.isArray(data.lines)||data.lines.length<1||data.lines.length>100)
+    return error(400,'Teslim alanı ve 1–100 kalem girin.');
+   const seen=new Set(),lines=[];
+   for(const line of data.lines){
+    const product=state.products.find(p=>p.id===line?.id&&p.branch===branch.id);
+    if(!product||seen.has(product.id)||!integer(line.quantity)||!line.quantity||line.quantity>product.quantity)
+     return error(400,'Malzemeler benzersiz olmalı ve çıkış miktarı mevcut stoku aşmamalı.');
+    seen.add(product.id);
+    lines.push({id:product.id,name:product.name,sku:product.sku,barcode:product.barcode,unit:product.unit||'Adet',quantity:line.quantity});
+    product.quantity-=line.quantity;
+   }
+   state.movements.unshift({id,branch:branch.id,date:now(),source:'manual',author:user.id,authorName:user.name,recipient,description,lines});
+  }else if(path==='/api/inventory/products'||path==='/api/inventory/import'){
    if(!owner&&!manager)return error(403,'Malzeme ekleme yetkiniz yok.');
    const rows=path.endsWith('/import')?data.rows:[data];
    if(!Array.isArray(rows)||rows.length<1||rows.length>500)return error(400,'Bir işlemde 1–500 malzeme ekleyin.');

@@ -79,7 +79,7 @@ export default function ReportAnalytics({data}:{data:Inventory}){
  const line=Array.from(byDate,([label,value])=>({label,value})).sort((a,b)=>a.label.localeCompare(b.label));
  const bars=data.branches.filter(b=>inBranch(b.id)).map(b=>({label:b.name,value:counts.filter(c=>c.branch===b.id).reduce((n,c)=>n+c.lines.length,0)}));
  const table=tables[modal];
- return <div className="report-area">
+ return <div className="report-area inventory-page">
   <header className="report-title"><h1>Raporlar ve İstatistikler</h1></header>
   <div className="report-box report-filters">
    {data.branches.length>1&&<label>Şube <select value={branch} onChange={e=>setBranch(e.target.value)}><option value="">Tüm şubeler</option>{data.branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}

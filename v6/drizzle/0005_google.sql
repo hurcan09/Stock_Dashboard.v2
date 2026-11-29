@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS v6_google_accounts (
+  subject TEXT PRIMARY KEY NOT NULL,
+  member TEXT UNIQUE NOT NULL REFERENCES members(id)
+);
+CREATE TABLE IF NOT EXISTS v6_google_pending (
+  token TEXT PRIMARY KEY NOT NULL,
+  subject TEXT NOT NULL,
+  email TEXT NOT NULL,
+  name TEXT NOT NULL,
+  expires INTEGER NOT NULL
+);

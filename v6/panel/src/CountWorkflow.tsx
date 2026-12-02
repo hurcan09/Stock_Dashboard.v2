@@ -30,7 +30,7 @@ export default function CountWorkflow({data,counts,task,initialBranch,search,sho
    }}>
     <p>{title} · {branchName(branch)}</p><p className="text-sm">Boş bırakılan malzemeler sayıma eklenmez.</p>
     {!candidates.length&&<p>Bu şube ve filtreyle eşleşen malzeme yok.</p>}
-    <div className="grid gap-2 sm:grid-cols-2">{candidates.map(p=><label className="rounded border p-2" key={p.id}>{p.name} · {p.sku}<small className="block">Mevcut {p.quantity} {p.unit||'Adet'}</small><input className={field} aria-label={p.name+' sayılan miktar'} type="number" min="0" max="1000000" name={p.id}/></label>)}</div>
+    <div className="grid gap-2 sm:grid-cols-2">{candidates.map(p=><label className="rounded border p-2" key={p.id}>{p.name} · {p.sku} · {data.warehouses.find(w=>w.id===p.warehouse)?.name}<small className="block">Mevcut {p.quantity} {p.unit||'Adet'}</small><input className={field} aria-label={p.name+' sayılan miktar'} type="number" min="0" max="1000000" name={p.id}/></label>)}</div>
    </ActionForm>}
   </Dialog>}
   {active&&<Dialog title={active.title} close={()=>setActive(undefined)}>

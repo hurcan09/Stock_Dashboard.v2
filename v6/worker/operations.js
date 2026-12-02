@@ -1,5 +1,5 @@
 const q=(db,sql,...values)=>db.prepare(sql).bind(...values);
-const pages={dashboard:'Anasayfa',materials:'Malzeme',invoices:'Fatura','stock-count':'Stok Sayımı','stock-issues':'Stok Çıkışları','count-history':'Sayım Geçmişi',reports:'Raporlar','company-team':'Şirket ve Ekip','users':'Kullanıcılar',profile:'Profil',activities:'Sistem Aktiviteleri'};
+const pages={warehouses:'Depolar',groups:'Ürün Grupları',units:'Birimler',ledger:'Cari Giriş',contacts:'Cari Listesi',transfers:'Depolar Arası Transfer',dashboard:'Anasayfa',materials:'Malzeme',invoices:'Fatura','stock-count':'Stok Sayımı','stock-issues':'Stok Çıkışları','count-history':'Sayım Geçmişi',reports:'Raporlar','company-team':'Şirket ve Ekip','users':'Kullanıcılar',profile:'Profil',activities:'Sistem Aktiviteleri'};
 export async function profile(db,id){
  const find=()=>q(db,'SELECT m.name,m.email,p.* FROM members m JOIN v6_profiles p ON p.member=m.id WHERE m.id=?',id).first();
  let row=await find();

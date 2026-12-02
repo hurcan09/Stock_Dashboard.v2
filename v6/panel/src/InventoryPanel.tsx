@@ -1,3 +1,4 @@
+import CatalogPage,{catalogPages,type Catalog} from './CatalogPage';
 import StockIssues, { type Movement } from './StockIssues';
 import MaterialsPage from './MaterialsPage';
 import CountWorkflow from './CountWorkflow';
@@ -7,13 +8,13 @@ import { RecordFilters, dayKey, matchesProduct } from './recordFilters';
 import ReportAnalytics from './ReportAnalytics';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
-export type Product = { custom?:Record<string,string>; id:string; name:string; branch:string; sku:string; barcode?:string; gtin?:string; serial?:string; category?:string; subcategory?:string; unit?:string; createdAt?:string; quantity:number; minimum:number; price:number };
+export type Product = {warehouse?:string;group?:string; custom?:Record<string,string>; id:string; name:string; branch:string; sku:string; barcode?:string; gtin?:string; serial?:string; category?:string; subcategory?:string; unit?:string; createdAt?:string; quantity:number; minimum:number; price:number };
 export type Line = Partial<Product> & { id:string; name:string; quantity:number; price:number; actual:number; expected:number; valuationPrice?:number };
 type RecordBase = { id:string; branch:string; date:string; lines:Line[] };
 export type Invoice = RecordBase & {number:string; supplier:string};
 type Count = RecordBase & {title:string;authorName:string;task?:string;status?:string;approvals?:{name:string;date:string;role:string;decision:string}[]};
 type Role = 'owner'|'manager'|'employee';
-export type Inventory = {categories:string[];customFields:{id:string;name:string}[];company:string;role:Role;tracking:"manual"|"count";movements:Movement[];branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
+export type Inventory = Catalog & {categories:string[];customFields:{id:string;name:string}[];company:string;role:Role;tracking:"manual"|"count";movements:Movement[];branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
 type Person = {id:string;name:string;email:string;role:Role;branch:string|null};
 const roles={owner:'Sistem Kurucusu',manager:'Yönetici',employee:'Çalışan'};
 const input='mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5';
@@ -93,11 +94,12 @@ export default function InventoryPanel({page,data,reload,task,startTask}:{page:s
   const datedProducts=new Set([...data.invoices,...data.counts].filter(d=>inPeriod(d.date)).flatMap(d=>d.lines.map(l=>l.id)));
   const products=data.products.filter(p=>visible(p.branch)&&matchesProduct(p,search)&&(!period||(p.createdAt&&inPeriod(p.createdAt))||datedProducts.has(p.id)));
   const save=async(path:string,payload:object)=>{await api('inventory/'+path,payload);await reload();};
-  const title:Record<string,string>={dashboard:'Anasayfa','stock-issues':'Stok Çıkışları',materials:'Malzeme Yönetimi','stock-count':'Stok Sayımı','count-history':'Sayım Geçmişi',invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler',users:'Kullanıcı Yönetimi','company-team':'Şirket ve Ekip',activities:'Sistem Aktiviteleri',profile:'Profil'};
+  const title:Record<string,string>={...catalogPages,dashboard:'Anasayfa','stock-issues':'Stok Çıkışları',materials:'Malzeme Yönetimi','stock-count':'Stok Sayımı','count-history':'Sayım Geçmişi',invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler',users:'Kullanıcı Yönetimi','company-team':'Şirket ve Ekip',activities:'Sistem Aktiviteleri',profile:'Profil'};
   if(page==='reports')return <ReportAnalytics data={data}/>;
   return <div className="space-y-4 inventory-page">
     <header className="rounded-xl bg-[#103854] p-5 text-white"><h1 className="text-2xl font-bold">{title[page]}</h1></header>
     {['materials','stock-count','count-history','invoices'].includes(page)&&<RecordFilters branches={data.branches} branch={filter} setBranch={setFilter} mode={mode} setMode={setMode} period={period} setPeriod={setPeriod} search={search} setSearch={setSearch}/>}
+    {Object.hasOwn(catalogPages,page)&&<CatalogPage page={page} data={data} save={save}/>}
     {page==='dashboard'&&<Home data={data} save={save} start={startTask}/>}
     {page==='activities'&&<ActivityPage/>}
     {page==='stock-issues'&&<StockIssues data={data} save={save}/>}

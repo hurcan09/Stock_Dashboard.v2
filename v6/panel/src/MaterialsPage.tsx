@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import type {Inventory,Product} from './InventoryPanel';
 import {Dialog,ActionForm,Branch,box,button,field,muted,time,states} from './Operations';
-import units from '../../worker/units.json';
+
 
 const columns=[
  ['sku','Stok kodu'],['name','Malzeme adı'],['barcode','Barkod'],['gtin','GTIN'],['serial','Seri no'],['category','Kategori'],['subcategory','Alt kategori'],
@@ -36,9 +36,9 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
   </div>
   {message&&<p role="status">{message}</p>}
   <p>{products.length} malzeme</p>
-  <div className="report-scroll"><table className="w-full text-left"><thead><tr>{['Malzeme','Kod','Şube','Stok','Birim fiyat',...data.customFields.map(f=>f.name)].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead>
+  <div className="report-scroll"><table className="w-full text-left"><thead><tr>{['Malzeme','Kod','Şube','Depo','Stok','Birim fiyat',...data.customFields.map(f=>f.name)].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead>
    <tbody>{products.slice((current-1)*20,current*20).map(p=><tr className="border-t" key={p.id}>
-    <td><button className="p-2 text-left font-semibold text-cyan-900 underline" onClick={()=>setSelected(p)}>{p.name}</button></td><td className="p-2">{p.sku}</td><td className="p-2">{branchName(p.branch)}</td><td className="p-2">{p.quantity} {p.unit||'Adet'}</td><td className="p-2">{currency(p.price)}</td>{data.customFields.map(f=><td className="p-2" key={f.id}>{p.custom?.[f.id]||'—'}</td>)}
+    <td><button className="p-2 text-left font-semibold text-cyan-900 underline" onClick={()=>{setSelected(p);if(canWrite)setModal('edit');}}>{p.name}</button></td><td className="p-2">{p.sku}</td><td className="p-2">{branchName(p.branch)}</td><td className="p-2">{data.warehouses.find(w=>w.id===p.warehouse)?.name}</td><td className="p-2">{p.quantity} {p.unit||'Adet'}</td><td className="p-2">{currency(p.price)}</td>{data.customFields.map(f=><td className="p-2" key={f.id}>{p.custom?.[f.id]||'—'}</td>)}
    </tr>)}</tbody></table></div>
   <nav aria-label="Malzeme sayfaları" className="mt-3 flex flex-wrap gap-2">
    <button className={muted} disabled={current===1} onClick={()=>setPage(current-1)}>Önceki</button>
@@ -59,11 +59,12 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
      }}>Kaldır</button></div>)}</section>;
    })}
   </Dialog>}
-  {modal==='new'&&<Dialog title="Yeni malzeme" close={()=>setModal('')}><ActionForm submit="Malzemeyi kaydet" action={async f=>{await save('products',{...rowData(Object.fromEntries(f)),custom:Object.fromEntries(data.customFields.map(c=>[c.id,f.get(c.id)]))});setModal('');}}>
-   <Branch branches={data.branches} value={undefined}/>
-   <div className="grid gap-2 sm:grid-cols-2">{columns.map(([key,label])=><label key={key}>{label}{key==='category'?<select className={field} name={key}><option value="">Seçilmedi</option>{data.categories.map(n=><option key={n}>{n}</option>)}</select>:key==='unit'?<select className={field} name={key}>{units.map(u=><option key={u}>{u}</option>)}</select>:
-    <input className={field} name={key} maxLength={100} type={['quantity','minimum','price'].includes(key)?'number':'text'} min={0} step={key==='price'?0.01:1} required={['name','sku','quantity','minimum','price'].includes(key)}/>}</label>)}{data.customFields.map(c=><label key={c.id}>{c.name}<input name={c.id} className={field} maxLength={100}/></label>)}</div>
-  </ActionForm></Dialog>}
+  {(modal==='new'||modal==='edit')&&<Dialog title={modal==='edit'?'Malzemeyi düzenle':'Yeni malzeme'} close={()=>{setModal('');setSelected(undefined);}}><ActionForm submit="Malzemeyi kaydet" action={async f=>{await save(modal==='edit'?'edit-product':'products',{...(modal==='edit'?{id:selected?.id,branch:selected?.branch,unit:selected?.unit||'Adet'}:{}),...rowData(Object.fromEntries(f)),custom:Object.fromEntries(data.customFields.map(c=>[c.id,f.get(c.id)]))});setModal('');setSelected(undefined);}}>
+   {modal==='new'?<Branch branches={data.branches} value={undefined}/>:<p>{branchName(selected!.branch)} · {data.warehouses.find(w=>w.id===selected!.warehouse)?.name}</p>}
+   <label>Ürün grubu<select className={field} name="group" defaultValue={selected?.group}><option value="">Grupsuz</option>{data.groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
+   <div className="grid gap-2 sm:grid-cols-2">{columns.map(([key,label])=><label key={key}>{label}{key==='category'?<select className={field} name={key} defaultValue={selected?.category}><option value="">Seçilmedi</option>{data.categories.map(n=><option key={n}>{n}</option>)}</select>:key==='unit'?<select className={field} name={key} defaultValue={selected?.unit} disabled={modal==='edit'}>{data.units.map(u=><option key={u}>{u}</option>)}</select>:
+    <input className={field} name={key} readOnly={modal==='edit'&&key==='quantity'} defaultValue={selected?(key==='price'?selected.price/100:selected[key]):undefined} maxLength={100} type={['quantity','minimum','price'].includes(key)?'number':'text'} min={0} step={key==='price'?0.01:1} required={['name','sku','quantity','minimum','price'].includes(key)}/>}</label>)}{data.customFields.map(c=><label key={c.id}>{c.name}<input name={c.id} defaultValue={selected?.custom?.[c.id]} className={field} maxLength={100}/></label>)}</div>
+  </ActionForm>{modal==='edit'&&<button className={muted} onClick={()=>setModal('')}>Sayım geçmişini aç</button>}</Dialog>}
   {modal==='import'&&<Dialog title="Excel içe aktar" close={()=>setModal('')}>
    <p>Şablonu doldur ve aktarılacak şubeyi seç. Ürün adını, stok kodunu ve miktarı gir. Barkod ve GTIN alanlarını baştaki sıfırları korumak için metin biçiminde yaz.</p>
    <button type="button" className={muted} onClick={()=>download(true)}>Excel şablonunu indir</button>
@@ -85,8 +86,8 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
    }}>
     <label>Aktarılacak şube<select className={field} name="branch" defaultValue={initialBranch||undefined} required>{data.branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
     <label>Excel dosyası<input className={field} type="file" name="file" accept=".xlsx" required/></label>
-   </ActionForm></Dialog>}
-  {selected&&<Dialog title={selected.name+' · Sayım geçmişi'} close={()=>setSelected(undefined)}>
+   </ActionForm>{modal==='edit'&&<button className={muted} onClick={()=>setModal('')}>Sayım geçmişini aç</button>}</Dialog>}
+  {selected&&!modal&&<Dialog title={selected.name+' · Sayım geçmişi'} close={()=>setSelected(undefined)}>
    <p>{branchName(selected.branch)} · {selected.sku}</p>
    {data.counts.flatMap(c=>c.lines.filter(l=>l.id===selected.id).map(l=><article className="border-t py-2" key={c.id}><strong>{c.title}</strong><p>{time(c.date)} · {c.authorName} · {states[c.status||'approved']}</p><p>Beklenen {l.expected} · Sayılan {l.actual} · Fark {l.actual-l.expected}</p></article>))}
    {!data.counts.some(c=>c.lines.some(l=>l.id===selected.id))&&<p>Bu malzeme için sayım kaydı yok.</p>}

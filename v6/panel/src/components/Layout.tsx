@@ -1,3 +1,4 @@
+import {catalogPages} from '../CatalogPage';
 // src/components/Layout.tsx - GÜNCELLENMİŞ VERSİYON (Mobil menü düzeltmesi)
 import React, { ReactNode, useState, useEffect, useCallback } from 'react';
 import { 
@@ -121,6 +122,7 @@ const SideMenu: React.FC<{
   const allMenuItems = [
     { id: 'dashboard', label: 'Anasayfa', icon: <AnaSayfaIcon className="h-5 w-5" /> },
     { id: 'materials', label: 'Malzeme', icon: <Package className="h-5 w-5" /> },
+    ...Object.entries(catalogPages).map(([id,label])=>({id,label,icon:<Package className="h-5 w-5"/>})),
     { id: 'stock-count', label: 'Stok Sayımı', icon: <ClipboardList className="h-5 w-5" /> },
     { id: 'stock-issues', label: 'Stok Çıkışları', icon: <Package className="h-5 w-5" /> },
     { id: 'count-history', label: 'Sayım Geçmişi', icon: <Clock className="h-5 w-5" /> },
@@ -133,7 +135,7 @@ const SideMenu: React.FC<{
 
   // Kullanıcının yetkisine göre menüyü filtrele
   const filteredMenuItems = allMenuItems.filter(item => 
-    ['company-team','activities','stock-issues'].includes(item.id) || (item.id==='users'?user?.role==='admin':item.id==='reports'?true:canViewPage(item.id))
+    [...Object.keys(catalogPages),'company-team','activities','stock-issues'].includes(item.id) || (item.id==='users'?user?.role==='admin':item.id==='reports'?true:canViewPage(item.id))
   );
 
   // Son Aktiviteler - Sadece Admin ve Yönetici için
@@ -463,7 +465,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                     {currentPage === 'activities' && 'Sistem Aktiviteleri'}
                     {currentPage === 'materials' && 'Malzeme Yönetimi'}
                     {currentPage === 'stock-count' && 'Stok Takip'}
-                    {currentPage === 'stock-issues' && 'Stok Çıkışları'}
+                    {catalogPages[currentPage]}{currentPage === 'stock-issues' && 'Stok Çıkışları'}
                     {currentPage === 'count-history' && 'Sayım Geçmişi'}
                     {currentPage === 'invoices' && 'Fatura Yönetimi'}
                     {currentPage === 'reports' && 'Raporlar'}
@@ -483,7 +485,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                     {currentPage === 'activities' && 'Sistem Aktiviteleri'}
                     {currentPage === 'materials' && 'Malzeme'}
                     {currentPage === 'stock-count' && 'Stok'}
-                    {currentPage === 'stock-issues' && 'Stok Çıkışları'}
+                    {catalogPages[currentPage]}{currentPage === 'stock-issues' && 'Stok Çıkışları'}
                     {currentPage === 'count-history' && 'Sayım Geçmişi'}
                     {currentPage === 'invoices' && 'Fatura'}
                     {currentPage === 'reports' && 'Raporlar'}

@@ -1,3 +1,4 @@
+import {prepareCatalog,changeCatalog,catalogActions,mainWarehouse} from './catalog.js';
 import units from './units.json';
 import accounts from './accounts.json';
 
@@ -51,6 +52,7 @@ const productFields=['barcode','gtin','serial','category','subcategory'];
 export async function inventoryApi(db,member,user,req,path){
  if(!member)return error(403,'Önce bir şirkete katılın.');
  const {state,revision}=await readInventory(db,member.id);
+ prepareCatalog(state,units);
  state.categories??=[...new Set(state.products.map(p=>p.category).filter(Boolean))];
  state.customFields??=[];
  state.movements??=[];
@@ -62,6 +64,9 @@ export async function inventoryApi(db,member,user,req,path){
  const accessible=id=>owner||id===member.branch;
  if(req.method==='GET'&&path==='/api/inventory'){
   return result({
+   units:state.units,groups:state.groups,warehouses:state.warehouses.filter(w=>accessible(w.branch)),
+   contacts:state.contacts.filter(c=>accessible(c.branch)),
+   transfers:state.transfers.filter(t=>accessible(t.sourceBranch)||accessible(t.targetBranch)),
    categories:state.categories,customFields:state.customFields,company:member.name,role:member.role,tracking:state.tracking,
    movements:state.movements.filter(row=>accessible(row.branch)&&(owner||manager||row.author===user.id)),
    branches:state.branches.filter(row=>accessible(row.id)),
@@ -76,7 +81,13 @@ export async function inventoryApi(db,member,user,req,path){
  const data=await req.json().catch(()=>null);
  if(!data||typeof data!=='object')return error(400,'Formu kontrol edin.');
  const id=crypto.randomUUID(),branch=state.branches.find(row=>row.id===data.branch);
- if(path==='/api/inventory/schema'){
+ const action=path.split('/').at(-1);
+ if(catalogActions.includes(action)){
+  if(!owner&&!manager)return error(403,'Yönetici yetkisi gerekir.');
+  const failure=changeCatalog(state,action,data,{id,user,accessible,owner,manager});
+  if(failure)return error(400,failure);
+  affectedBranch=branch?.id||member.branch;
+ }else if(path==='/api/inventory/schema'){
   if(!owner)return error(403,'Kurucu yetkisi gerekir.');
   const {kind,operation}=data;
   if(!['category','field'].includes(kind))return error(400,'Bilgi türünü seçin.');
@@ -156,6 +167,8 @@ export async function inventoryApi(db,member,user,req,path){
   if(path==='/api/inventory/issues'){
    if(state.tracking!=='manual')return error(409,'Bu şirket sayım farklarıyla çıkış takip ediyor.');
    const description=clean(data.description,250),recipient=clean(data.recipient);
+   const contact=data.contact&&state.contacts.find(c=>c.id===data.contact&&c.branch===branch.id);
+   if(data.contact&&!contact)return error(400,'Şubeye ait cari seçin.');
    if(!recipient||!Array.isArray(data.lines)||data.lines.length<1||data.lines.length>100)
     return error(400,'Teslim alanı ve 1–100 kalem girin.');
    const seen=new Set(),lines=[];
@@ -164,17 +177,23 @@ export async function inventoryApi(db,member,user,req,path){
     if(!product||seen.has(product.id)||!integer(line.quantity)||!line.quantity||line.quantity>product.quantity)
      return error(400,'Malzemeler benzersiz olmalı ve çıkış miktarı mevcut stoku aşmamalı.');
     seen.add(product.id);
-    lines.push({id:product.id,name:product.name,sku:product.sku,barcode:product.barcode,unit:product.unit||'Adet',quantity:line.quantity});
+    lines.push({id:product.id,name:product.name,sku:product.sku,warehouse:product.warehouse,barcode:product.barcode,unit:product.unit||'Adet',quantity:line.quantity});
     product.quantity-=line.quantity;
    }
-   state.movements.unshift({id,branch:branch.id,date:now(),source:'manual',author:user.id,authorName:user.name,recipient,description,lines});
-  }else if(path==='/api/inventory/products'||path==='/api/inventory/import'){
+   state.movements.unshift({id,branch:branch.id,date:now(),source:'manual',author:user.id,authorName:user.name,recipient,contact:contact?.id,contactName:contact?.name,description,lines});
+  }else if(path==='/api/inventory/products'||path==='/api/inventory/edit-product'||path==='/api/inventory/import'){
    if(!owner&&!manager)return error(403,'Malzeme ekleme yetkiniz yok.');
    const rows=path.endsWith('/import')?data.rows:[data];
    if(!Array.isArray(rows)||rows.length<1||rows.length>500)return error(400,'Bir işlemde 1–500 malzeme ekleyin.');
    for(const row of rows){
     const name=clean(row?.name),sku=clean(row?.sku),unit=row?.unit||'Adet';
-    if(!name||!sku||!units.includes(unit)||!integer(row.quantity)||!integer(row.minimum)||!integer(row.price,100000000)||state.products.some(p=>p.branch===branch.id&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr')))return error(400,'Stok kodu benzersiz olmalı. Miktar, fiyat ve birimi kontrol edin.');
+    const editing=path.endsWith('/edit-product');
+    const original=editing&&state.products.find(p=>p.id===row.id&&p.branch===branch.id);
+    if(editing&&!original)return error(404,'Malzeme bulunamadı.');
+    if(original&&unit!==(original.unit||'Adet'))return error(400,'Mevcut malzemenin birimi korunmalıdır.');
+    const warehouse=original?.warehouse||mainWarehouse(branch.id);
+    if(row.group&&!state.groups.some(g=>g.id===row.group))return error(400,'Ürün grubu bulunamadı.');
+    if(!name||!sku||!state.units.includes(unit)||!integer(row.quantity)||!integer(row.minimum)||!integer(row.price,100000000)||state.products.some(p=>p.id!==original?.id&&p.warehouse===warehouse&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr')))return error(400,'Stok kodu benzersiz olmalı. Miktar, fiyat ve birimi kontrol edin.');
     const fields=Object.fromEntries(productFields.map(field=>[field,clean(row[field])]));
     if(fields.category&&!state.categories.includes(fields.category))return error(400,'Tanımlı bir kategori seçin.');
     const custom={};
@@ -182,7 +201,9 @@ export async function inventoryApi(db,member,user,req,path){
      if(!state.customFields.some(f=>f.id===key)||typeof value!=='string'||value.length>100)return error(400,'Ürün sütunlarını kontrol edin.');
      custom[key]=value.trim();
     }
-    state.products.push({id:crypto.randomUUID(),branch:branch.id,name,sku,custom,...fields,unit,quantity:row.quantity,minimum:row.minimum,price:row.price,createdAt:now()});
+    const values={name,sku,custom,...fields,unit,group:row.group||'',minimum:row.minimum,price:row.price};
+    if(original)Object.assign(original,values);
+    else state.products.push({id:crypto.randomUUID(),branch:branch.id,warehouse,...values,quantity:row.quantity,createdAt:now()});
    }
   }else if(path==='/api/inventory/invoices'||path==='/api/inventory/counts'){
    const invoice=path.endsWith('/invoices');
@@ -196,7 +217,7 @@ export async function inventoryApi(db,member,user,req,path){
     let metadata={};
     if(invoice){
      const name=clean(line.name),unit=line.unit||product?.unit||'Adet';
-     if(!units.includes(unit))return error(400,'Geçerli bir birim seçin.');
+     if(!state.units.includes(unit))return error(400,'Geçerli bir birim seçin.');
      metadata={unit};
      for(const field of productFields)if(line[field]!==undefined){
       if(typeof line[field]!=='string'||line[field].trim().length>100)return error(400,'Ürün bilgileri en fazla 100 karakter olabilir.');
@@ -204,9 +225,9 @@ export async function inventoryApi(db,member,user,req,path){
      }
      if(metadata.category&&!state.categories.includes(metadata.category))return error(400,'Tanımlı bir kategori seçin.');
      if(!line.id&&sku){
-      product=state.products.find(p=>p.branch===branch.id&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr'));
+      product=state.products.find(p=>p.warehouse===mainWarehouse(branch.id)&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr'));
       if(!product&&name){
-       product={id:crypto.randomUUID(),branch:branch.id,sku,name,quantity:0,minimum:0,price:0,createdAt:now()};
+       product={id:crypto.randomUUID(),warehouse:mainWarehouse(branch.id),branch:branch.id,sku,name,quantity:0,minimum:0,price:0,createdAt:now()};
        state.products.push(product);
       }
      }
@@ -221,7 +242,7 @@ export async function inventoryApi(db,member,user,req,path){
      lines.push({id:product.id,name:clean(line.name)||product.name,sku:product.sku,...Object.fromEntries(productFields.map(field=>[field,product[field]])),unit:product.unit,quantity:line.quantity,price:line.price});
      product.quantity+=line.quantity;product.price=line.price;
     }else{
-     lines.push({id:product.id,name:product.name,expected:product.quantity,actual:line.quantity,valuationPrice:product.price});
+     lines.push({id:product.id,name:product.name,expected:product.quantity,actual:line.quantity,unit:product.unit||'Adet',valuationPrice:product.price});
 
     }
    }

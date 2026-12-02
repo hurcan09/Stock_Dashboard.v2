@@ -3,8 +3,8 @@ import type { Inventory } from './InventoryPanel';
 import { contains, dayKey, matchesProduct, RecordFilters } from './recordFilters';
 
 export type Movement = {
-  id:string; branch:string; date:string; source:'manual'|'count'; authorName:string; recipient?:string; description?:string;
-  lines:{id:string;name:string;sku:string;barcode?:string;unit:string;quantity:number}[];
+  id:string; branch:string; date:string; source:'manual'|'count'; authorName:string; recipient?:string;contact?:string;contactName?:string; description?:string;
+  lines:{id:string;name:string;warehouse?:string;sku:string;barcode?:string;unit:string;quantity:number}[];
 };
 
 const button='rounded-lg bg-cyan-800 px-4 py-2.5 font-semibold text-white disabled:opacity-50';
@@ -47,7 +47,7 @@ export default function StockIssues({data,save}:{data:Inventory;save:(path:strin
     const form=new FormData(e.currentTarget);
     setBusy(true);setError('');
     try{
-      await save('issues',{branch:issueBranch,recipient:form.get('recipient'),description:form.get('description'),lines:lines.map(l=>({id:l.id,quantity:Number(l.quantity)}))});
+      await save('issues',{branch:issueBranch,contact:form.get('contact'),recipient:form.get('recipient'),description:form.get('description'),lines:lines.map(l=>({id:l.id,quantity:Number(l.quantity)}))});
       dialog.current?.close();setMessage('Stok çıkışı kaydedildi.');
     }catch(error){setError(error instanceof Error?error.message:'Çıkış kaydedilemedi.');}
     finally{setBusy(false);}
@@ -89,10 +89,11 @@ export default function StockIssues({data,save}:{data:Inventory;save:(path:strin
       <form className="report-dialog-body" onSubmit={submit}>
         <header><h2>Yeni stok çıkışı</h2><button type="button" aria-label="Kapat" disabled={busy} onClick={()=>dialog.current?.close()}>×</button></header>
         <label>Şube<select className={input} value={issueBranch} onChange={e=>{setIssueBranch(e.target.value);setLines([blank()]);}}>{data.branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label>Teslim alan personel<input className={input} name="recipient" maxLength={100} required/></label>
+        <label>Cari<select className={input} name="contact"><option value="">Cari seçilmedi</option>{data.contacts.filter(c=>c.branch===issueBranch).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Teslim alan<input className={input} name="recipient" maxLength={100} required/></label>
         <label>Açıklama<input className={input} name="description" maxLength={250}/></label>
         {lines.map((line,i)=><div className="flex flex-wrap items-end gap-2" key={i}>
-          <label className="min-w-40 flex-1">Malzeme<select required value={line.id} className={input} onChange={e=>setLines(lines.map((l,j)=>i===j?{...l,id:e.target.value}:l))}><option value="">Seçin</option>{products.filter(p=>p.id===line.id||!lines.some(l=>l.id===p.id)).map(p=><option key={p.id} value={p.id}>{p.name} ({p.sku}) · {p.quantity} {p.unit||'Adet'}</option>)}</select></label>
+          <label className="min-w-40 flex-1">Malzeme<select required value={line.id} className={input} onChange={e=>setLines(lines.map((l,j)=>i===j?{...l,id:e.target.value}:l))}><option value="">Seçin</option>{products.filter(p=>p.id===line.id||!lines.some(l=>l.id===p.id)).map(p=><option key={p.id} value={p.id}>{p.name} ({p.sku}) · {data.warehouses.find(w=>w.id===p.warehouse)?.name} · {p.quantity} {p.unit||'Adet'}</option>)}</select></label>
           <label className="w-24">Miktar<input type="number" min="1" max={products.find(p=>p.id===line.id)?.quantity} step="1" required className={input} value={line.quantity} onChange={e=>setLines(lines.map((l,j)=>i===j?{...l,quantity:e.target.value}:l))}/></label>
           <button type="button" disabled={lines.length===1} onClick={()=>setLines(lines.filter((_,j)=>j!==i))}>Kaldır</button>
         </div>)}

@@ -50,6 +50,7 @@ export default {async fetch(req,env){
   const member=await memberships.get(session.member);
   const response=await inventoryApi(db,member,user,req,path);
   const action={
+   warehouses:['warehouses','Depo oluşturdu'],groups:['groups','Ürün grubu oluşturdu'],units:['units','Birim oluşturdu'],contacts:['contacts','Cari kaydetti'],transfers:['transfers','Depolar arası transfer yaptı'],'edit-product':['materials','Malzemeyi düzenledi'],
    schema:['materials','Malzeme bilgilerini düzenledi'],branches:['company-team','Şube açtı'],products:['materials','Malzeme ekledi'],import:['materials','Excel’den malzeme aktardı'],
    issues:['stock-issues','Stok çıkışı kaydetti'],tracking:['company-team','Stok takip yöntemini güncelledi'],invoices:['invoices','Fatura kaydetti'],counts:['stock-count','Sayımı onaya gönderdi'],
    approve:['stock-count','Sayımı onayladı'],reject:['stock-count','Sayımı düzeltmeye gönderdi'],

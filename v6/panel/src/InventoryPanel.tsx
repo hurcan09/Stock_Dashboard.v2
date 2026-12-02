@@ -7,13 +7,13 @@ import { RecordFilters, dayKey, matchesProduct } from './recordFilters';
 import ReportAnalytics from './ReportAnalytics';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
-export type Product = { id:string; name:string; branch:string; sku:string; barcode?:string; gtin?:string; serial?:string; category?:string; subcategory?:string; unit?:string; createdAt?:string; quantity:number; minimum:number; price:number };
+export type Product = { custom?:Record<string,string>; id:string; name:string; branch:string; sku:string; barcode?:string; gtin?:string; serial?:string; category?:string; subcategory?:string; unit?:string; createdAt?:string; quantity:number; minimum:number; price:number };
 export type Line = Partial<Product> & { id:string; name:string; quantity:number; price:number; actual:number; expected:number; valuationPrice?:number };
 type RecordBase = { id:string; branch:string; date:string; lines:Line[] };
 export type Invoice = RecordBase & {number:string; supplier:string};
 type Count = RecordBase & {title:string;authorName:string;task?:string;status?:string;approvals?:{name:string;date:string;role:string;decision:string}[]};
 type Role = 'owner'|'manager'|'employee';
-export type Inventory = {company:string;role:Role;tracking:"manual"|"count";movements:Movement[];branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
+export type Inventory = {categories:string[];customFields:{id:string;name:string}[];company:string;role:Role;tracking:"manual"|"count";movements:Movement[];branches:{id:string;name:string}[];products:Product[];invoices:Invoice[];counts:Count[];tasks?:Task[];notes?:{period:string;text:string}[]};
 type Person = {id:string;name:string;email:string;role:Role;branch:string|null};
 const roles={owner:'Sistem Kurucusu',manager:'Yönetici',employee:'Çalışan'};
 const input='mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5';

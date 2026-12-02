@@ -11,6 +11,11 @@ function AppContent() {
   const [error,setError]=useState('');
   async function reload(){setData(await api('inventory'));}
   useEffect(()=>{reload().catch(e=>setError(e.message));},[]);
+  useEffect(()=>{
+    const refresh=()=>{if(document.visibilityState==='visible')void reload().catch(e=>setError(e.message));};
+    window.addEventListener('focus',refresh);
+    return ()=>window.removeEventListener('focus',refresh);
+  },[]);
   const lastPage=useRef('');
   useEffect(()=>{if(lastPage.current===page)return;lastPage.current=page;void api('activities',{page}).catch(()=>{});},[page]);
   return <Layout currentPage={page} onPageChange={next=>{setTask(undefined);setPage(next);void reload().catch(()=>{});}} inventory={data}>

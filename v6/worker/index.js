@@ -39,6 +39,8 @@ export default {async fetch(req,env){
  }
  if(path==='/api/google/config')return json({enabled:googleEnabled(env)});
  if(path.startsWith('/api/google/'))return googleAuth(req,env,path,{random,digest,memberships,establishSession,accounts});
+ const expected=req.headers.get('X-Ege-Member');
+ if(expected&&expected!==session?.member)return json({error:'Etkin hesap değişti.',sessionChanged:true},409);
  const knownDemo=session&&accounts.find(a=>a.id===session.member);
  if(knownDemo)await ensureFixture(db,knownDemo.email);
  if(path==='/api/profile'||path==='/api/activities')return operationsApi(db,req,path,session?.member,session&&await memberships.get(session.member));
@@ -48,7 +50,7 @@ export default {async fetch(req,env){
   const member=await memberships.get(session.member);
   const response=await inventoryApi(db,member,user,req,path);
   const action={
-   branches:['company-team','Şube açtı'],products:['materials','Malzeme ekledi'],import:['materials','Excel’den malzeme aktardı'],
+   schema:['materials','Malzeme bilgilerini düzenledi'],branches:['company-team','Şube açtı'],products:['materials','Malzeme ekledi'],import:['materials','Excel’den malzeme aktardı'],
    issues:['stock-issues','Stok çıkışı kaydetti'],tracking:['company-team','Stok takip yöntemini güncelledi'],invoices:['invoices','Fatura kaydetti'],counts:['stock-count','Sayımı onaya gönderdi'],
    approve:['stock-count','Sayımı onayladı'],reject:['stock-count','Sayımı düzeltmeye gönderdi'],
    tasks:['dashboard','Sayım görevi kaydetti'],notes:['dashboard','Duyuru yayımladı']
@@ -136,7 +138,7 @@ export default {async fetch(req,env){
   if(!u)return json({},401);
   const company=await memberships.get(u.id);
   const roles={owner:'admin',manager:'manager',employee:'staff'};
-  return json({id:u.id,email:u.email,name:u.name,role:company?roles[company.role]:u.role||'staff',department:company?.name||u.department||'',companyRole:company?.role||null});
+  return json({id:u.id,email:u.email,name:u.name,role:company?roles[company.role]:u.role||'staff',department:company?.name||u.department||'',branch:company?.branch??null,companyRole:company?.role||null});
  }
  if(path==='/api/team'){
   if(!session)return json({error:'Oturum açın.'},401);

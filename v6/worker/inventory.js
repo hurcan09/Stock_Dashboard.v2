@@ -51,6 +51,8 @@ const productFields=['barcode','gtin','serial','category','subcategory'];
 export async function inventoryApi(db,member,user,req,path){
  if(!member)return error(403,'Önce bir şirkete katılın.');
  const {state,revision}=await readInventory(db,member.id);
+ state.categories??=[...new Set(state.products.map(p=>p.category).filter(Boolean))];
+ state.customFields??=[];
  state.movements??=[];
  state.tracking??='manual';
  state.tasks??=[];
@@ -60,7 +62,7 @@ export async function inventoryApi(db,member,user,req,path){
  const accessible=id=>owner||id===member.branch;
  if(req.method==='GET'&&path==='/api/inventory'){
   return result({
-   company:member.name,role:member.role,tracking:state.tracking,
+   categories:state.categories,customFields:state.customFields,company:member.name,role:member.role,tracking:state.tracking,
    movements:state.movements.filter(row=>accessible(row.branch)&&(owner||manager||row.author===user.id)),
    branches:state.branches.filter(row=>accessible(row.id)),
    products:state.products.filter(row=>accessible(row.branch)),
@@ -74,7 +76,30 @@ export async function inventoryApi(db,member,user,req,path){
  const data=await req.json().catch(()=>null);
  if(!data||typeof data!=='object')return error(400,'Formu kontrol edin.');
  const id=crypto.randomUUID(),branch=state.branches.find(row=>row.id===data.branch);
- if(path==='/api/inventory/tracking'){
+ if(path==='/api/inventory/schema'){
+  if(!owner)return error(403,'Kurucu yetkisi gerekir.');
+  const {kind,operation}=data;
+  if(!['category','field'].includes(kind))return error(400,'Bilgi türünü seçin.');
+  const category=kind==='category';
+  const names=category?state.categories:state.customFields.map(f=>f.name);
+  if(operation==='add'){
+   const name=clean(data.name,60);
+   const reserved=category?[]:['Şube','Malzeme','Kod','Malzeme adı','Stok kodu','Barkod','GTIN','Seri no','Kategori','Alt kategori','Birim','Stok','Kritik sınır','Birim fiyat','Birim fiyat (TL)'];
+   if(!name||[...names,...reserved].some(n=>n.localeCompare(name,'tr',{sensitivity:'base'})===0))return error(400,'Benzersiz bir ad girin.');
+   if(category)state.categories.push(name);
+   else state.customFields.push({id,name});
+  }else if(operation==='remove'){
+   if(category){
+    if(!state.categories.includes(data.key))return error(409,'Kategori bulunamadı.');
+    state.categories=state.categories.filter(n=>n!==data.key);
+    for(const product of state.products)if(product.category===data.key)product.category='';
+   }else{
+    if(!state.customFields.some(f=>f.id===data.key))return error(409,'Sütun bulunamadı.');
+    state.customFields=state.customFields.filter(f=>f.id!==data.key);
+    for(const product of state.products)if(product.custom)delete product.custom[data.key];
+   }
+  }else return error(400,'Geçersiz işlem.');
+ }else if(path==='/api/inventory/tracking'){
   if(!owner)return error(403,'Kurucu yetkisi gerekir.');
   if(!['manual','count'].includes(data.tracking))return error(400,'Takip yöntemini seçin.');
   if(state.tracking!==data.tracking&&state.counts.some(c=>['manager_pending','owner_pending'].includes(c.status)))
@@ -151,7 +176,13 @@ export async function inventoryApi(db,member,user,req,path){
     const name=clean(row?.name),sku=clean(row?.sku),unit=row?.unit||'Adet';
     if(!name||!sku||!units.includes(unit)||!integer(row.quantity)||!integer(row.minimum)||!integer(row.price,100000000)||state.products.some(p=>p.branch===branch.id&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr')))return error(400,'Stok kodu benzersiz olmalı. Miktar, fiyat ve birimi kontrol edin.');
     const fields=Object.fromEntries(productFields.map(field=>[field,clean(row[field])]));
-    state.products.push({id:crypto.randomUUID(),branch:branch.id,name,sku,...fields,unit,quantity:row.quantity,minimum:row.minimum,price:row.price,createdAt:now()});
+    if(fields.category&&!state.categories.includes(fields.category))return error(400,'Tanımlı bir kategori seçin.');
+    const custom={};
+    for(const [key,value] of Object.entries(row.custom||{})){
+     if(!state.customFields.some(f=>f.id===key)||typeof value!=='string'||value.length>100)return error(400,'Ürün sütunlarını kontrol edin.');
+     custom[key]=value.trim();
+    }
+    state.products.push({id:crypto.randomUUID(),branch:branch.id,name,sku,custom,...fields,unit,quantity:row.quantity,minimum:row.minimum,price:row.price,createdAt:now()});
    }
   }else if(path==='/api/inventory/invoices'||path==='/api/inventory/counts'){
    const invoice=path.endsWith('/invoices');
@@ -171,6 +202,7 @@ export async function inventoryApi(db,member,user,req,path){
       if(typeof line[field]!=='string'||line[field].trim().length>100)return error(400,'Ürün bilgileri en fazla 100 karakter olabilir.');
       metadata[field]=clean(line[field]);
      }
+     if(metadata.category&&!state.categories.includes(metadata.category))return error(400,'Tanımlı bir kategori seçin.');
      if(!line.id&&sku){
       product=state.products.find(p=>p.branch===branch.id&&p.sku.toLocaleLowerCase('tr')===sku.toLocaleLowerCase('tr'));
       if(!product&&name){

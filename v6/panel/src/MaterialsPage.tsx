@@ -22,8 +22,8 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
  async function download(template=false){
   try{
    const {Workbook}=await import('exceljs'),book=new Workbook(),sheet=book.addWorksheet('Malzemeler');
-   sheet.columns=[{header:'Şube',key:'branch',width:22},...columns.map(([key,header])=>({key,header,width:19}))];
-   if(!template)for(const row of products)sheet.addRow({...row,branch:branchName(row.branch),price:row.price/100,unit:row.unit||'Adet'});
+   sheet.columns=[{header:'Şube',key:'branch',width:22},...columns.map(([key,header])=>({key,header,width:19})),...data.customFields.map(c=>({header:c.name,key:c.id,width:19}))];
+   if(!template)for(const row of products)sheet.addRow({...row,...row.custom,branch:branchName(row.branch),price:row.price/100,unit:row.unit||'Adet'});
    const buffer=await book.xlsx.writeBuffer();
    const url=URL.createObjectURL(new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
    const link=document.createElement('a');link.href=url;link.download=template?'malzeme-sablonu.xlsx':'malzemeler.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -31,24 +31,38 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
  }
  return <section className={box}>
   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-   <div>{canWrite&&<button className={button} onClick={()=>setModal('new')}>Yeni malzeme</button>}</div>
+   <div className="flex flex-wrap gap-2">{canWrite&&<button className={button} onClick={()=>setModal('new')}>Yeni malzeme</button>}{data.role==='owner'&&<button className={muted} onClick={()=>setModal('schema')}>Malzeme bilgisi ekle</button>}</div>
    <div className="flex flex-wrap gap-2">{canWrite&&<button className={muted} onClick={()=>setModal('import')}>Excel içe aktar</button>}<button className={muted} onClick={()=>download()}>Excel dışa aktar</button></div>
   </div>
   {message&&<p role="status">{message}</p>}
   <p>{products.length} malzeme</p>
-  <div className="report-scroll"><table className="w-full text-left"><thead><tr>{['Malzeme','Kod','Şube','Stok','Birim fiyat'].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead>
+  <div className="report-scroll"><table className="w-full text-left"><thead><tr>{['Malzeme','Kod','Şube','Stok','Birim fiyat',...data.customFields.map(f=>f.name)].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead>
    <tbody>{products.slice((current-1)*20,current*20).map(p=><tr className="border-t" key={p.id}>
-    <td><button className="p-2 text-left font-semibold text-cyan-900 underline" onClick={()=>setSelected(p)}>{p.name}</button></td><td className="p-2">{p.sku}</td><td className="p-2">{branchName(p.branch)}</td><td className="p-2">{p.quantity} {p.unit||'Adet'}</td><td className="p-2">{currency(p.price)}</td>
+    <td><button className="p-2 text-left font-semibold text-cyan-900 underline" onClick={()=>setSelected(p)}>{p.name}</button></td><td className="p-2">{p.sku}</td><td className="p-2">{branchName(p.branch)}</td><td className="p-2">{p.quantity} {p.unit||'Adet'}</td><td className="p-2">{currency(p.price)}</td>{data.customFields.map(f=><td className="p-2" key={f.id}>{p.custom?.[f.id]||'—'}</td>)}
    </tr>)}</tbody></table></div>
   <nav aria-label="Malzeme sayfaları" className="mt-3 flex flex-wrap gap-2">
    <button className={muted} disabled={current===1} onClick={()=>setPage(current-1)}>Önceki</button>
    <label>Sayfa <select className={muted} value={current} onChange={e=>setPage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i}>{i+1}</option>)}</select> / {pages}</label>
    <button className={muted} disabled={current===pages} onClick={()=>setPage(current+1)}>Sonraki</button>
   </nav>
-  {modal==='new'&&<Dialog title="Yeni malzeme" close={()=>setModal('')}><ActionForm submit="Malzemeyi kaydet" action={async f=>{await save('products',rowData(Object.fromEntries(f)));setModal('');}}>
+  {modal==='schema'&&data.role==='owner'&&<Dialog title="Malzeme bilgisi ekle" close={()=>setModal('')}>
+   {(['category','field'] as const).map(kind=>{
+    const label=kind==='category'?'Kategori':'Ürün sütunu';
+    const items=kind==='category'?data.categories.map(name=>({id:name,name})):data.customFields;
+    return <section className="mb-5" key={kind}><h3 className="font-bold">{label}</h3>
+     <ActionForm submit={label+' ekle'} action={async f=>save('schema',{kind,operation:'add',name:f.get('name')})}>
+      <label>{label} adı<input className={field} name="name" maxLength={60} required placeholder={kind==='field'?'Örn. Raf kodu':'Örn. Kameralar'}/></label>
+     </ActionForm>
+     {items.map(item=><div className="flex items-center justify-between border-t py-2" key={item.id}>{item.name}<button className={muted} onClick={async()=>{
+      if(!window.confirm(item.name+' kaldırılsın mı? Malzemelerdeki bu bilgi de kaldırılacak.'))return;
+      try{await save('schema',{kind,operation:'remove',key:item.id});}catch(e){window.alert((e as Error).message);}
+     }}>Kaldır</button></div>)}</section>;
+   })}
+  </Dialog>}
+  {modal==='new'&&<Dialog title="Yeni malzeme" close={()=>setModal('')}><ActionForm submit="Malzemeyi kaydet" action={async f=>{await save('products',{...rowData(Object.fromEntries(f)),custom:Object.fromEntries(data.customFields.map(c=>[c.id,f.get(c.id)]))});setModal('');}}>
    <Branch branches={data.branches} value={undefined}/>
-   <div className="grid gap-2 sm:grid-cols-2">{columns.map(([key,label])=><label key={key}>{label}{key==='unit'?<select className={field} name={key}>{units.map(u=><option key={u}>{u}</option>)}</select>:
-    <input className={field} name={key} maxLength={100} type={['quantity','minimum','price'].includes(key)?'number':'text'} min={0} step={key==='price'?0.01:1} required={['name','sku','quantity','minimum','price'].includes(key)}/>}</label>)}</div>
+   <div className="grid gap-2 sm:grid-cols-2">{columns.map(([key,label])=><label key={key}>{label}{key==='category'?<select className={field} name={key}><option value="">Seçilmedi</option>{data.categories.map(n=><option key={n}>{n}</option>)}</select>:key==='unit'?<select className={field} name={key}>{units.map(u=><option key={u}>{u}</option>)}</select>:
+    <input className={field} name={key} maxLength={100} type={['quantity','minimum','price'].includes(key)?'number':'text'} min={0} step={key==='price'?0.01:1} required={['name','sku','quantity','minimum','price'].includes(key)}/>}</label>)}{data.customFields.map(c=><label key={c.id}>{c.name}<input name={c.id} className={field} maxLength={100}/></label>)}</div>
   </ActionForm></Dialog>}
   {modal==='import'&&<Dialog title="Excel içe aktar" close={()=>setModal('')}>
    <p>Şablonu doldur ve aktarılacak şubeyi seç. Ürün adını, stok kodunu ve miktarı gir. Barkod ve GTIN alanlarını baştaki sıfırları korumak için metin biçiminde yaz.</p>
@@ -60,10 +74,11 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
     const sheet=book.worksheets[0];if(!sheet)throw Error('Çalışma sayfası bulunamadı.');
     const indexes=columns.map(([,label])=>{let at=0;sheet.getRow(1).eachCell((cell,i)=>{if(cell.text.trim()===label)at=i;});return at;});
     if(indexes.some(i=>!i))throw Error('Sütun başlıkları Excel şablonuyla eşleşmiyor.');
+    const customHeaders=new Map<string,number>();sheet.getRow(1).eachCell((cell,i)=>customHeaders.set(cell.text.trim(),i));
     const rows:Record<string,unknown>[]=[];
     sheet.eachRow((row,i)=>{if(i===1)return;
       const cells=columns.map(([key],j)=>[key,row.getCell(indexes[j]).text.trim()]);
-      if(cells.some(([,v])=>v))rows.push(rowData(Object.fromEntries(cells)));
+      if(cells.some(([,v])=>v))rows.push({...rowData(Object.fromEntries(cells)),custom:Object.fromEntries(data.customFields.filter(c=>customHeaders.has(c.name)).map(c=>[c.id,row.getCell(customHeaders.get(c.name)!).text.trim()]))});
     });
     if(!rows.length||rows.length>500)throw Error('Dosyada 1–500 malzeme olmalı.');
     await save('import',{branch:f.get('branch'),rows});setModal('');setMessage(rows.length+' malzeme aktarıldı.');

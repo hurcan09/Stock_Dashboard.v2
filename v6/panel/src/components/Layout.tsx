@@ -373,11 +373,12 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
   const { user, logout, getRoleDisplayName } = useAuth();
 
   useEffect(()=>{
-    setNotifications((inventory?.counts||[]).slice(0,5).map(count=>({
+    const pending=(inventory?.transfers||[]).filter(t=>t.canReview).map(t=>({id:t.id,title:'Transfer onayı bekliyor',message:t.name+' · '+t.quantity+' '+t.unit,time:new Date(t.date).toLocaleDateString('tr-TR'),read:false,type:'warning',link:'transfers'}));
+    setNotifications([...pending,...(inventory?.counts||[]).slice(0,5).map(count=>({
       id:count.id,title:'Sayım tamamlandı',message:count.title,
       time:new Date(count.date).toLocaleDateString('tr-TR'),read:false,
       type:'info',link:'count-history'
-    })));
+    }))]);
   },[inventory]);
 
   useEffect(()=>{if(showProfile)void fetch('/api/activities',{method:'POST',headers:{'X-Ege-Request':'1','Content-Type':'application/json'},body:JSON.stringify({page:'profile'})}).catch(()=>{});},[showProfile]);

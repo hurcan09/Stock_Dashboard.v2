@@ -26,9 +26,9 @@ export default function CountWorkflow({data,counts,task,initialBranch,search,sho
    </ActionForm>:<ActionForm submit="Yönetici onayına gönder" action={async f=>{
     const lines=candidates.filter(p=>f.get(p.id)!=='').map(p=>({id:p.id,expected:p.quantity,quantity:Number(f.get(p.id))}));
     if(!lines.length)throw Error('En az bir malzeme sayın.');
-    await save('counts',{branch,title,lines,task:assigned});setStage('');
+    await save('counts',{department:f.get('department')||undefined,branch,title,lines,task:assigned});setStage('');
    }}>
-    <p>{title} · {branchName(branch)}</p><p className="text-sm">Boş bırakılan malzemeler sayıma eklenmez.</p>
+    <p>{title} · {branchName(branch)}</p>{data.role!=='employee'?<label>Sayım birimi<select className={field} name="department" required={data.departments.some(d=>d.branch===branch)}><option value="">Birim seçin</option>{data.departments.filter(d=>d.branch===branch).map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></label>:<p>Birim: {data.departments.find(d=>d.id===data.ownDepartment)?.name||'Atama yok'}</p>}<p className="text-sm">Boş bırakılan malzemeler sayıma eklenmez.</p>
     {!candidates.length&&<p>Bu şube ve filtreyle eşleşen malzeme yok.</p>}
     <div className="grid gap-2 sm:grid-cols-2">{candidates.map(p=><label className="rounded border p-2" key={p.id}>{p.name} · {p.sku} · {data.warehouses.find(w=>w.id===p.warehouse)?.name}<small className="block">Mevcut {p.quantity} {p.unit||'Adet'}</small><input className={field} aria-label={p.name+' sayılan miktar'} type="number" min="0" max="1000000" name={p.id}/></label>)}</div>
    </ActionForm>}

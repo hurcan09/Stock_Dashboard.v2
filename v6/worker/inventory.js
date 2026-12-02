@@ -1,3 +1,4 @@
+import {canReview,requestTransfer,reviewTransfer} from './transfer.js';
 import {prepareCatalog,changeCatalog,catalogActions,mainWarehouse} from './catalog.js';
 import units from './units.json';
 import accounts from './accounts.json';
@@ -63,10 +64,13 @@ export async function inventoryApi(db,member,user,req,path){
  const owner=member.role==='owner',manager=member.role==='manager';
  const accessible=id=>owner||id===member.branch;
  if(req.method==='GET'&&path==='/api/inventory'){
+  const staff=owner||manager?(await stmt(db,'SELECT t.member AS id,m.name,t.branch FROM v6_team t JOIN members m ON m.id=t.member WHERE t.company=? AND t.role=?',member.id,'employee').all()).results.filter(p=>accessible(p.branch)):[];
   return result({
+   departments:state.departments.filter(d=>accessible(d.branch)),staff:staff.map(p=>({...p,department:state.departments.find(d=>d.branch===p.branch&&d.id===state.assignments[p.id])?.id||''})),
+   ownDepartment:state.assignments[user.id]||'',warehouseDirectory:state.warehouses.map(w=>({id:w.id,name:state.branches.find(b=>b.id===w.branch)?.name+' · '+w.name})),
    units:state.units,groups:state.groups,warehouses:state.warehouses.filter(w=>accessible(w.branch)),
    contacts:state.contacts.filter(c=>accessible(c.branch)),
-   transfers:state.transfers.filter(t=>accessible(t.sourceBranch)||accessible(t.targetBranch)),
+   transfers:state.transfers.filter(t=>owner||manager&&(accessible(t.sourceBranch)||accessible(t.targetBranch)&&t.status!=='source_pending'&&(t.status!=='rejected'||t.targetApproval))||t.authorId===user.id).map(t=>({...t,canReview:canReview(t,member,user)})),
    categories:state.categories,customFields:state.customFields,company:member.name,role:member.role,tracking:state.tracking,
    movements:state.movements.filter(row=>accessible(row.branch)&&(owner||manager||row.author===user.id)),
    branches:state.branches.filter(row=>accessible(row.id)),
@@ -82,7 +86,24 @@ export async function inventoryApi(db,member,user,req,path){
  if(!data||typeof data!=='object')return error(400,'Formu kontrol edin.');
  const id=crypto.randomUUID(),branch=state.branches.find(row=>row.id===data.branch);
  const action=path.split('/').at(-1);
- if(catalogActions.includes(action)){
+ if(action==='transfers'||action==='review-transfer'){
+  const failure=action==='transfers'?requestTransfer(state,data,member,user,id):reviewTransfer(state,data,member,user);
+  if(failure)return error(409,failure);
+  affectedBranch=member.branch;
+ }else if(action==='departments'||action==='assign-department'){
+  if(!owner&&!manager)return error(403,'Yönetici yetkisi gerekir.');
+  if(!branch||!accessible(branch.id))return error(403,'Şube yetkisi gerekir.');
+  if(action==='departments'){
+   const name=clean(data.name);
+   if(!name||state.departments.some(d=>d.branch===branch.id&&d.name.localeCompare(name,'tr',{sensitivity:'accent'})===0))return error(400,'Şubede benzersiz bir birim adı girin.');
+   state.departments.push({id,name,branch:branch.id});
+  }else{
+   const person=await stmt(db,'SELECT member FROM v6_team WHERE company=? AND branch=? AND member=? AND role=?',member.id,branch.id,data.person,'employee').first();
+   if(!person||!state.departments.some(d=>d.branch===branch.id&&d.id===data.department))return error(400,'Aynı şubeden personel ve birim seçin.');
+   state.assignments[person.member]=data.department;
+  }
+  affectedBranch=branch.id;
+ }else if(catalogActions.includes(action)){
   if(!owner&&!manager)return error(403,'Yönetici yetkisi gerekir.');
   const failure=changeCatalog(state,action,data,{id,user,accessible,owner,manager});
   if(failure)return error(400,failure);
@@ -257,7 +278,10 @@ export async function inventoryApi(db,member,user,req,path){
     if(!title)return error(400,'Sayım adı zorunlu.');
     const task=data.task&&state.tasks.find(t=>t.id===data.task&&t.branch===branch.id);
     if(data.task&&(!task||state.counts.some(c=>c.task===task.id&&c.status!=='rejected')))return error(409,'Görev kullanılamıyor.');
-    state.counts.unshift({id,branch:branch.id,title,date:now(),author:user.id,authorName:user.name,lines,task:task?.id,status:'manager_pending',approvals:[]});
+    const departmentId=(owner||manager)?data.department:state.assignments[user.id];
+    const department=state.departments.find(d=>d.id===departmentId&&d.branch===branch.id);
+    if(data.department&&department?.id!==data.department)return error(400,'Geçerli birim seçin.');
+    state.counts.unshift({id,department:department?.id,branch:branch.id,title,date:now(),author:user.id,authorName:user.name,lines,task:task?.id,status:'manager_pending',approvals:[]});
    }
   }else return error(404,'İşlem bulunamadı.');
  }

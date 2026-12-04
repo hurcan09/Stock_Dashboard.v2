@@ -1,3 +1,4 @@
+import '../navigation.css';
 import {catalogPages} from '../CatalogPage';
 // src/components/Layout.tsx - GÜNCELLENMİŞ VERSİYON (Mobil menü düzeltmesi)
 import React, { ReactNode, useState, useEffect, useCallback } from 'react';
@@ -138,222 +139,61 @@ const SideMenu: React.FC<{
     [...Object.keys(catalogPages),'company-team','activities','stock-issues'].includes(item.id) || (item.id==='users'?user?.role==='admin':item.id==='reports'?true:canViewPage(item.id))
   );
 
-  // Son Aktiviteler - Sadece Admin ve Yönetici için
-  const recentActivities: SystemLog[] = [];
-  const canViewActivities = user?.role === 'admin' || user?.role === 'manager';
-
-  const handleMenuItemClick = (pageId: string) => {
-    onPageChange(pageId);
-    onCloseMobileMenu();
-  };
-
-  return (
-    <>
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:flex lg:w-72 xl:w-80 flex-shrink-0 sticky top-0 h-screen z-50">
-        <div className="h-full w-full flex flex-col ege-waves ege-waves-side text-white">
-          {/* Logo ve Hastane Adı */}
-          <div className="p-6 border-b border-blue-900">
-            <div className="flex items-center space-x-3">
-              <div className="relative">
-                <div className="w-12 h-12 bg-gradient-to-br from-lagoon-500 to-lagoon-600 rounded-xl flex items-center justify-center shadow-xl">
-                  <img className="ege-brand-logo" src="/ege-envanter.png" alt="" />
-                </div>
-                <div className="absolute -top-1 -right-1 h-4 w-4 bg-white rounded-full"></div>
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">Ege Envanter</h1>
-                <p className="text-lagoon-400 text-sm">Stok Takip Sistemi</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Kullanıcı Bilgileri */}
-          <div className="p-4 border-b border-blue-800">
-            <div className="flex items-center space-x-3">
-              <div className="flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-br from-lagoon-500 to-lagoon-600 text-white font-bold text-lg shadow-xl">
-                {user?.name?.charAt(0).toUpperCase() || 'U'}
-              </div>
-              <div className="flex-1">
-                <p className="font-semibold text-white">{user?.name}</p>
-                <p className="text-sm text-lagoon-300">{getRoleDisplayName()}</p>
-              </div>
-              <button 
-                onClick={() => setShowUserSection(!showUserSection)}
-                className="p-2 rounded-lg hover:bg-blue-800 transition-colors"
-              >
-                <ChevronDown className={`h-4 w-4 text-blue-300 transition-transform ${showUserSection ? 'rotate-180' : ''}`} />
-              </button>
-            </div>
-          </div>
-
-          {/* Kullanıcı Detayları */}
-          {showUserSection && (
-            <div className="px-4 py-3 bg-blue-900/50">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-blue-300">Email:</span>
-                  <span className="font-medium text-white">{user?.email}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-blue-300">Yetkiler:</span>
-                  <div className="flex flex-wrap gap-1 justify-end">
-                    {user?.permissions?.manageMaterials && (
-                      <span className="px-2 py-1 bg-blue-700 text-blue-100 text-xs rounded-full">Malzeme</span>
-                    )}
-                    {user?.permissions?.createSession && (
-                      <span className="px-2 py-1 bg-green-700 text-green-100 text-xs rounded-full">Sayım</span>
-                    )}
-                    {user?.permissions?.manageInvoices && (
-                      <span className="px-2 py-1 bg-purple-700 text-purple-100 text-xs rounded-full">Fatura</span>
-                    )}
-                    {user?.permissions?.viewReports && (
-                      <span className="px-2 py-1 bg-lagoon-700 text-lagoon-100 text-xs rounded-full">Rapor</span>
-                    )}
-                    {user?.permissions?.manageUsers && (
-                      <span className="px-2 py-1 bg-red-700 text-red-100 text-xs rounded-full">Kullanıcı</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Ana Menü */}
-          <div className="flex-1 p-4 overflow-y-auto">
-            <div className="space-y-1">
-              {filteredMenuItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => onPageChange(item.id)}
-                  className={`w-full flex items-center space-x-3 px-4 py-3 font-medium rounded-lg transition-all duration-300 ${
-                    currentPage === item.id
-                      ? 'bg-gradient-to-r from-lagoon-500 to-lagoon-600 text-white shadow-xl border-l-4 border-lagoon-400'
-                      : 'text-blue-100 hover:text-white hover:bg-blue-800'
-                  }`}
-                >
-                  <div className={`${currentPage === item.id ? 'text-white' : 'text-lagoon-300'}`}>
-                    {item.icon}
-                  </div>
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Son Aktiviteler - Sadece Admin ve Yönetici için */}
-          {canViewActivities && (
-            <div className="p-4 border-t border-blue-800">
-              <h3 className="font-semibold text-lagoon-400 mb-3 flex items-center">
-                <Clock className="h-4 w-4 mr-2" />
-                Son Aktiviteler
-              </h3>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
-                {recentActivities.map((log: SystemLog, index) => (
-                  <div key={index} className="bg-blue-900/20 rounded-lg p-2">
-                    <p className="text-xs font-medium text-white">{log.performedBy}</p>
-                    <p className="text-xs text-blue-200 truncate">{log.details}</p>
-                    <p className="text-xs text-blue-400 text-right">
-                      {log.performedAt ? new Date(log.performedAt).toLocaleTimeString('tr-TR') : ''}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mobil Menü Overlay */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50">
-          <div 
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={onCloseMobileMenu}
-          />
-          <div className="phone-drawer absolute left-0 top-0 h-full w-80 ege-waves ege-waves-side text-white shadow-2xl">
-            {/* Mobil Menü Başlık */}
-            <div className="p-6 border-b border-blue-900 flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="relative">
-                  <div className="w-12 h-12 bg-gradient-to-br from-lagoon-500 to-lagoon-600 rounded-xl flex items-center justify-center shadow-xl">
-                    <img className="ege-brand-logo" src="/ege-envanter.png" alt="" />
-                  </div>
-                  <div className="absolute -top-1 -right-1 h-4 w-4 bg-white rounded-full"></div>
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-white">Ege Envanter</h1>
-                  <p className="text-lagoon-400 text-sm">Stok Takip Sistemi</p>
-                </div>
-              </div>
-              <button
-                onClick={onCloseMobileMenu}
-                className="p-2 text-gray-400 hover:text-lagoon-400 transition-colors"
-              >
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-
-            {/* Kullanıcı Bilgileri */}
-            <div className="p-4 border-b border-blue-800">
-              <div className="flex items-center space-x-3">
-                <div className="flex items-center justify-center h-12 w-12 rounded-full bg-gradient-to-br from-lagoon-500 to-lagoon-600 text-white font-bold text-lg shadow-xl">
-                  {user?.name?.charAt(0).toUpperCase() || 'U'}
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-white">{user?.name}</p>
-                  <p className="text-sm text-lagoon-300">{getRoleDisplayName()}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Ana Menü */}
-            <div className="flex-1 p-4 overflow-y-auto">
-              <div className="space-y-1">
-                {filteredMenuItems.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => handleMenuItemClick(item.id)}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 font-medium rounded-lg transition-all duration-300 ${
-                      currentPage === item.id
-                        ? 'bg-gradient-to-r from-lagoon-500 to-lagoon-600 text-white shadow-xl border-l-4 border-lagoon-400'
-                        : 'text-blue-100 hover:text-white hover:bg-blue-800'
-                    }`}
-                  >
-                    <div className={`${currentPage === item.id ? 'text-white' : 'text-lagoon-300'}`}>
-                      {item.icon}
-                    </div>
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Son Aktiviteler - Sadece Admin ve Yönetici için */}
-            {canViewActivities && (
-              <div className="p-4 border-t border-blue-800">
-                <h3 className="font-semibold text-lagoon-400 mb-3 flex items-center">
-                  <Clock className="h-4 w-4 mr-2" />
-                  Son Aktiviteler
-                </h3>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {recentActivities.map((log: SystemLog, index) => (
-                    <div key={index} className="bg-blue-900/20 rounded-lg p-2">
-                      <p className="text-xs font-medium text-white">{log.performedBy}</p>
-                      <p className="text-xs text-blue-200 truncate">{log.details}</p>
-                      <p className="text-xs text-blue-400 text-right">
-                        {log.performedAt ? new Date(log.performedAt).toLocaleTimeString('tr-TR') : ''}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
+  const groups = [
+    {name:'Malzemeler',icon:Package,ids:['materials','groups','warehouses']},
+    {name:'Stok hareketleri',icon:ClipboardList,ids:['stock-count','count-history','stock-issues','transfers']},
+    {name:'Cari ve faturalar',icon:FileText,ids:['ledger','contacts','invoices']},
+    {name:'Şirket yönetimi',icon:Users,ids:['company-team','units','users','activities']}
+  ];
+  const [expanded,setExpanded]=useState('');
+  useEffect(()=>{setExpanded(groups.find(g=>g.ids.includes(currentPage))?.name||'');},[currentPage]);
+  const dialog=React.useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    if(isMobileMenuOpen)dialog.current?.showModal();
+    else dialog.current?.close();
+  },[isMobileMenuOpen]);
+  useEffect(()=>{
+    const desktop=matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)');
+    const resize=()=>{if(desktop.matches)onCloseMobileMenu();};
+    desktop.addEventListener('change',resize);
+    return ()=>desktop.removeEventListener('change',resize);
+  },[onCloseMobileMenu]);
+  function select(id:string){onPageChange(id);onCloseMobileMenu();}
+  function contents(mobile:boolean){
+    const itemButton=(id:string,child=false)=>{
+      const item=filteredMenuItems.find(i=>i.id===id);
+      return item&&<button key={id} className={child?'ege-child':'ege-item'} title={item.label} aria-label={item.label}
+        aria-current={currentPage===id?'page':undefined} onClick={()=>select(id)}>
+        {child?<i aria-hidden="true"/>:item.icon}<span className="ege-caption">{item.label}</span>
+      </button>;
+    };
+    return <>
+      <div className="ege-nav-brand"><img src="/ege-envanter.png" alt=""/><strong className="ege-caption">Ege Envanter</strong>
+       {mobile&&<button className="ege-dismiss" aria-label="Menüyü kapat" onClick={onCloseMobileMenu}><X size={20}/></button>}</div>
+      <nav aria-label="Ana menü" className="ege-nav-list">
+       {itemButton('dashboard')}
+       {groups.map(g=>{
+         const items=g.ids.filter(id=>filteredMenuItems.some(i=>i.id===id));
+         if(!items.length)return null;
+         const open=expanded===g.name;
+         const panel=(mobile?'mobile':'desktop')+'-group-'+items[0];
+         return <div key={g.name}><button className="ege-item" title={g.name} aria-label={g.name}
+          aria-expanded={open} aria-controls={panel} data-current={items.includes(currentPage)} onClick={()=>setExpanded(open?'':g.name)}>
+          <g.icon size={20}/><span className="ege-caption">{g.name}</span><ChevronDown size={15} className="ege-chevron"/></button>
+          <div id={panel} className="ege-children" hidden={!open}>{items.map(id=>itemButton(id,true))}</div></div>;
+       })}
+       {itemButton('reports')}
+      </nav>
+      <button className="ege-nav-account" aria-label="Kullanıcı bilgileri" aria-expanded={showUserSection} onClick={()=>setShowUserSection(!showUserSection)}>
+       <span className="ege-initial">{user?.name?.charAt(0)}</span><span className="ege-caption">{user?.name}<small>{getRoleDisplayName()}</small></span></button>
+      {showUserSection&&<div className="ege-account-info ege-caption"><p>{user?.email}</p><button onClick={()=>select('profile')}>Profilimi aç</button></div>}
+    </>;
+  }
+  return <>
+    <div className="ege-nav-rail"><aside className="ege-glass-menu ege-nav-desktop">{contents(false)}</aside></div>
+    <dialog ref={dialog} id="ege-mobile-navigation" className="ege-glass-menu ege-nav-mobile" aria-label="Gezinme menüsü"
+     onCancel={onCloseMobileMenu} onClose={onCloseMobileMenu} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX>r.right||e.clientX<r.left||e.clientY>r.bottom||e.clientY<r.top)onCloseMobileMenu();}}}>{isMobileMenuOpen&&contents(true)}</dialog>
+  </>;
 };
 
 export default function Layout({ children, currentPage, onPageChange, inventory }: LayoutProps) {
@@ -415,7 +255,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
   };
 
   return (
-    <div className="stock-shell min-h-screen bg-white text-gray-900 flex">
+    <div className="stock-shell min-h-screen text-gray-900 flex" data-home={currentPage==='dashboard'}>
       {/* SideMenu Component'i (hem desktop hem mobile) */}
       <SideMenu 
         currentPage={currentPage}
@@ -434,7 +274,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
               <div className="flex items-center space-x-4">
                 <button 
                   onClick={toggleMobileMenu}
-                  className="lg:hidden p-2 rounded-lg hover:bg-blue-800 transition-colors"
+                  aria-controls="ege-mobile-navigation" className="ege-menu-trigger p-2 rounded-lg"
                   aria-expanded={isMobileMenuOpen}
                   aria-label="Menüyü aç/kapat"
                 >

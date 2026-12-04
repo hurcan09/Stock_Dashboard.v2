@@ -92,3 +92,25 @@
  .workspace-brand{gap:6px;font-size:1rem}
  .workspace-brand img{width:26px;height:26px}
 }
+
+.labs-footer{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 32px;
+ padding:18px clamp(16px,3vw,40px);padding-bottom:max(18px,env(safe-area-inset-bottom));
+ color:#f4fbff;border-top:2px solid #71d1d0;
+ background:repeating-radial-gradient(ellipse at 82% 290%,transparent 0 27px,#86dded12 28px 29px,transparent 30px 52px),linear-gradient(105deg,#102f49,#115164)
+}
+.labs-signature{display:flex;align-items:center;gap:11px}
+.labs-signature img{border-radius:11px;background:#fff}
+.labs-signature strong{display:block;font-size:1.25rem;letter-spacing:-.04em;line-height:1.15}
+.labs-signature strong span{color:#89e4dd}
+.labs-footer small{display:block;color:#c4e5ec;font-size:.8125rem}
+.labs-metrics{display:flex;flex-wrap:wrap;gap:12px clamp(16px,3vw,40px)}
+.labs-metrics dt{display:flex;align-items:center;gap:5px;font-size:.8125rem;color:#c4e5ec}
+.labs-metrics dd{margin:2px 0 0;font-variant-numeric:tabular-nums;font-weight:650}
+.labs-metrics [data-alert=true] dt{color:#ffe0a3}
+.labs-account{min-width:0;overflow-wrap:anywhere;text-align:end}
+@media(max-width:700px){
+ .labs-footer{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+ .labs-account{grid-column:2;grid-row:1}
+ .labs-metrics{grid-column:1/-1;justify-content:space-between;border-top:1px solid #ffffff32;padding-top:12px}
+}

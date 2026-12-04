@@ -16,7 +16,7 @@ import {
   Menu,
   X,
   User,
-  Search,
+  Coins,
   ChevronDown,
   UserCheck,
   Clock,
@@ -223,7 +223,6 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
 
   useEffect(()=>{if(showProfile)void fetch('/api/activities',{method:'POST',headers:{'X-Ege-Request':'1','Content-Type':'application/json'},body:JSON.stringify({page:'profile'})}).catch(()=>{});},[showProfile]);
 
-  const hasCriticalStock = dashboardStats.criticalStockCount > 0;
   const unreadNotifications = notifications.filter(n => !n.read).length;
 
   const markNotificationAsRead = (id: string) => {
@@ -467,49 +466,17 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
         </main>
 
         {/* Footer */}
-        <footer className="ege-waves ege-waves-footer text-white p-4 border-t border-blue-800">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="mb-3 md:mb-0">
-              <h3 className="text-base font-bold flex items-center text-white">
-                <div className="relative mr-2">
-                  <div className="w-5 h-5 bg-gradient-to-br from-lagoon-500 to-lagoon-600 rounded-lg flex items-center justify-center">
-                    <img className="ege-brand-logo" src="/ege-envanter.png" alt="" />
-                  </div>
-                  {hasCriticalStock && (
-                    <div className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 bg-red-500 rounded-full animate-pulse"></div>
-                  )}
-                </div>
-                Ege Envanter
-              </h3>
-              <p className="text-lagoon-400 text-xs">Stok takibi ve sayım yönetimi</p>
-              <div className="mt-1 flex items-center space-x-2">
-                <span className="px-2 py-0.5 bg-blue-800/50 text-lagoon-300 text-xs rounded-full">
-                  Kullanıcı: {user?.name}
-                </span>
-                <span className="px-2 py-0.5 bg-lagoon-900/50 text-lagoon-300 text-xs rounded-full capitalize">
-                  Rol: {getRoleDisplayName()}
-                </span>
-              </div>
-            </div>
-            
-            <div className="text-center md:text-right">
-              <p className="text-sm font-medium text-blue-300">© {new Date().getFullYear()} Ege Envanter. Tüm Hakları Saklıdır</p>
-              <div className="flex flex-wrap justify-center md:justify-end gap-2 mt-1">
-                <div className="flex items-center space-x-1">
-                  <Package className="h-3 w-3 text-lagoon-400" />
-                  <span className="text-xs text-blue-300">Malzeme: <span className="font-bold text-white">{dashboardStats.totalMaterials}</span></span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <AlertTriangle className="h-3 w-3 text-red-400" />
-                  <span className="text-xs text-blue-300">Kritik: <span className="font-bold text-white">{dashboardStats.criticalStockCount}</span></span>
-                </div>
-                <div className="flex items-center space-x-1">
-                  <Search className="h-3 w-3 text-green-400" />
-                  <span className="text-xs text-blue-300">Değer: <span className="font-bold text-white">₺{dashboardStats.totalStockValue.toLocaleString('tr-TR')}</span></span>
-                </div>
-              </div>
-            </div>
+        <footer className="labs-footer">
+          <div className="labs-signature">
+            <img src="/ege-envanter.png" width="40" height="40" alt="" />
+            <div><strong>Ege <span>Labs</span></strong><small>© {new Date().getFullYear()} Ege Labs</small></div>
           </div>
+          <dl className="labs-metrics" aria-label="Stok bilgileri">
+            <div><dt><Package size={15}/>Malzeme</dt><dd>{dashboardStats.totalMaterials}</dd></div>
+            <div data-alert={dashboardStats.criticalStockCount > 0}><dt><AlertTriangle size={15}/>Kritik stok</dt><dd>{dashboardStats.criticalStockCount}</dd></div>
+            <div><dt><Coins size={15}/>Stok değeri</dt><dd>{dashboardStats.totalStockValue.toLocaleString('tr-TR',{style:'currency',currency:'TRY'})}</dd></div>
+          </dl>
+          <div className="labs-account"><strong>{user?.name}</strong><small>{getRoleDisplayName()}</small></div>
         </footer>
       </div>
 

@@ -281,60 +281,16 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                   {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                 </button>
                 
-                <div className="flex items-center space-x-3 lg:hidden">
-                  <div className="relative">
-                    <div className="w-10 h-10 bg-gradient-to-br from-lagoon-500 to-lagoon-600 rounded-lg flex items-center justify-center shadow-lg">
-                      <img className="ege-brand-logo" src="/ege-envanter.png" alt="" />
-                    </div>
-                    {hasCriticalStock && (
-                      <div className="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full animate-pulse"></div>
-                    )}
-                  </div>
-                  <div>
-                    <h1 className="text-lg font-bold text-white">Ege Envanter</h1>
-                    <p className="text-lagoon-400 text-xs">Stok Takip Sistemi</p>
-                  </div>
-                </div>
+                <button className="workspace-brand" aria-label="Ege Envanter anasayfa" onClick={()=>onPageChange('dashboard')}>
+                  <img src="/ege-envanter.png" alt=""/><strong>Ege Envanter</strong>
+                </button>
+                <span className="workspace-location">{catalogPages[currentPage] || ({
+                  dashboard:'Anasayfa',profile:'Profil',activities:'Sistem Aktiviteleri',materials:'Malzeme Yönetimi',
+                  'stock-count':'Stok Sayımı','stock-issues':'Stok Çıkışları','count-history':'Sayım Geçmişi',
+                  invoices:'Fatura Yönetimi',reports:'Raporlar','company-team':'Şirket ve Ekip',users:'Kullanıcı Yönetimi'
+                } as Record<string,string>)[currentPage]}</span>
               </div>
-              
-              {/* Orta: Sayfa Başlığı */}
-              <div className="hidden lg:flex flex-1 justify-center">
-                <div className="bg-blue-800/50 backdrop-blur-sm px-6 py-2 rounded-full border border-blue-700/50">
-                  <h2 className="text-lg font-semibold text-white text-center">
-                    {currentPage === 'dashboard' && 'Anasayfa'}
-                    {currentPage === 'profile' && 'Profil'}
-                    {currentPage === 'activities' && 'Sistem Aktiviteleri'}
-                    {currentPage === 'materials' && 'Malzeme Yönetimi'}
-                    {currentPage === 'stock-count' && 'Stok Takip'}
-                    {catalogPages[currentPage]}{currentPage === 'stock-issues' && 'Stok Çıkışları'}
-                    {currentPage === 'count-history' && 'Sayım Geçmişi'}
-                    {currentPage === 'invoices' && 'Fatura Yönetimi'}
-                    {currentPage === 'reports' && 'Raporlar'}
-                    {currentPage === 'company-team' && 'Şirket ve Ekip'}
-                    {currentPage === 'users' && 'Kullanıcı Yönetimi'}
-                  </h2>
-                </div>
-              </div>
-              
-              {/* Sağ Taraf: Kullanıcı ve Bildirimler */}
-              <div className="flex items-center space-x-4">
-                {/* Mobil Sayfa Başlığı */}
-                <div className="hidden sm:block lg:hidden text-center">
-                  <h2 className="text-sm font-semibold text-white">
-                    {currentPage === 'dashboard' && 'Anasayfa'}
-                    {currentPage === 'profile' && 'Profil'}
-                    {currentPage === 'activities' && 'Sistem Aktiviteleri'}
-                    {currentPage === 'materials' && 'Malzeme'}
-                    {currentPage === 'stock-count' && 'Stok'}
-                    {catalogPages[currentPage]}{currentPage === 'stock-issues' && 'Stok Çıkışları'}
-                    {currentPage === 'count-history' && 'Sayım Geçmişi'}
-                    {currentPage === 'invoices' && 'Fatura'}
-                    {currentPage === 'reports' && 'Raporlar'}
-                    {currentPage === 'company-team' && 'Şirket ve Ekip'}
-                    {currentPage === 'users' && 'Kullanıcılar'}
-                  </h2>
-                </div>
-                
+              <div className="flex items-center space-x-4 workspace-controls">
                 {/* Bildirimler */}
                 <div className="relative">
                   <button

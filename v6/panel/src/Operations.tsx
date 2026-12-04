@@ -1,3 +1,4 @@
+import { Boxes, ClipboardCheck, ArrowUpRight, MapPin, CalendarDays, AlertTriangle } from 'lucide-react';
 import {useEffect,useRef,useState,type ReactNode,type FormEvent} from 'react';
 import {api,type Inventory} from './InventoryPanel';
 import {dayKey} from './recordFilters';
@@ -82,15 +83,25 @@ function Weather(){
  const descriptions=(code:number)=>code===0?'Açık':code<4?'Bulutlu':code<50?'Sisli':code>=95?'Gök gürültülü':code===71||code===73||code===75||code===77||code===85||code===86?'Karlı':'Yağışlı';
  return <section className={box}><h2 className="font-bold">Hava durumu</h2>{weather?<div><strong className="text-3xl">{weather.temperature} °C</strong><p>{weather.name} · {descriptions(weather.code)}</p><small>Open-Meteo</small></div>:<p>{p?.city&&p.city+' · '}{message}</p>}</section>;
 }
-export function Home({data,save,start}:{data:Inventory;save:(p:string,d:object)=>Promise<void>;start:(task:Task)=>void}){
+export function Home({data,save,start,navigate}:{navigate:(page:string)=>void;data:Inventory;save:(p:string,d:object)=>Promise<void>;start:(task:Task)=>void}){
  const [period,setPeriod]=useState<'daily'|'weekly'|null>(null),[edit,setEdit]=useState<Task|null>(),[branch,setBranch]=useState('');
  const owner=data.role==='owner';
- return <div className="space-y-4">
-  <div className="grid gap-4 md:grid-cols-3"><Weather/>{(['daily','weekly'] as const).map(key=><section key={key} className={box}>
-   <h2 className="font-bold">{key==='daily'?'Günlük not':'Haftalık not'}</h2>
-   <p className="my-2 whitespace-pre-wrap break-words">{data.notes?.find(n=>n.period===key)?.text||'Henüz not yok.'}</p>
-   {owner&&<button className={muted} onClick={()=>setPeriod(key)}>Not yaz</button>}
-  </section>)}</div>
+ const pending=data.counts.filter(c=>c.status==='manager_pending'||c.status==='owner_pending').length;
+ const actions=[
+  {label:'Malzemeler',value:data.products.length,page:'materials',icon:Boxes},
+  {label:'Onay bekleyen sayım',value:pending,page:'stock-count',icon:ClipboardCheck},
+  {label:'Kritik stok',value:data.products.filter(p=>p.quantity<=p.minimum).length,page:'materials',icon:AlertTriangle}
+ ];
+ return <div className="workspace-home">
+  <header className="workspace-hero">
+   <p><CalendarDays size={15}/>{new Intl.DateTimeFormat('tr-TR',{dateStyle:'full',timeZone:'Europe/Istanbul'}).format(new Date())}</p>
+   <h1>{data.company}</h1>
+   <div><MapPin size={16}/>{data.branches.length===1?data.branches[0].name:data.branches.length+' yetkili şube'}</div>
+  </header>
+  <nav className="workspace-metrics" aria-label="Stok ve sayım işlemleri">{actions.map(({label,value,page,icon:Icon})=>
+   <button key={label} onClick={()=>navigate(page)}><span className="metric-icon"><Icon size={19}/></span><strong>{value}</strong><span>{label}</span><ArrowUpRight className="metric-arrow" size={15}/></button>
+  )}</nav>
+  <div className="workspace-columns">
   <section className={box}><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Planlanan sayımlar</h2>{owner&&data.branches.length>0&&<button className={button} onClick={()=>{setBranch(data.branches[0].id);setEdit(null);}}>Sayım görevi oluştur</button>}</div>
    {data.tasks?.map(task=>{const record=data.counts.find(c=>c.task===task.id&&c.status!=='rejected');
     return <article className="mt-3 border-t pt-3" key={task.id}><strong>{task.title}</strong><p>{data.branches.find(b=>b.id===task.branch)?.name} · {task.due.split('-').reverse().join('.')} · {record?states[record.status||'approved']:'Planlandı'}</p>
@@ -98,6 +109,12 @@ export function Home({data,save,start}:{data:Inventory;save:(p:string,d:object)=
    })}
    {!data.tasks?.length&&<p>Planlanmış sayım yok.</p>}
   </section>
+  <aside className="workspace-aside"><Weather/>{(['daily','weekly'] as const).map(key=><section key={key} className={box}>
+   <h2 className="font-bold">{key==='daily'?'Günlük not':'Haftalık not'}</h2>
+   <p className="my-2 whitespace-pre-wrap break-words">{data.notes?.find(n=>n.period===key)?.text||'Henüz not yok.'}</p>
+   {owner&&<button className={muted} onClick={()=>setPeriod(key)}>Not yaz</button>}
+  </section>)}</aside>
+  </div>
   {period&&<Dialog title={period==='daily'?'Günlük not':'Haftalık not'} close={()=>setPeriod(null)}>
    <ActionForm submit="Notu yayımla" action={async f=>{await save('notes',{period,text:f.get('text')});setPeriod(null);}}>
     <label>Not<textarea name="text" className={field} rows={4} required maxLength={1000} defaultValue={data.notes?.find(n=>n.period===period)?.text}/></label>

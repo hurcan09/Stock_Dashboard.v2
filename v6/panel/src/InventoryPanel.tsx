@@ -81,7 +81,7 @@ function TeamPanel({data,settings,reload}:{data:Inventory;settings:boolean;reloa
     }}><Field name="email" label="E-posta" type="email" value={view.email}/><Field name="currentPassword" label="Mevcut şifre" type="password"/><Field name="password" label="Yeni şifre (isteğe bağlı)" type="password" required={false}/><p className="text-sm">Güncellemeden sonra yeniden giriş yapman gerekir.</p></Form>}
   </div>;
 }
-export default function InventoryPanel({page,data,reload,task,startTask}:{page:string;data:Inventory;reload:()=>Promise<void>;task?:Task;startTask:(t:Task)=>void}) {
+export default function InventoryPanel({page,data,reload,task,startTask,navigate}:{navigate:(page:string)=>void;page:string;data:Inventory;reload:()=>Promise<void>;task?:Task;startTask:(t:Task)=>void}) {
   const [filter,setFilter]=useState(''),[search,setSearch]=useState('');
   const [mode,setMode]=useState('day'),[period,setPeriod]=useState('');
   const visible=(id:string)=>!filter||id===filter;
@@ -97,10 +97,10 @@ export default function InventoryPanel({page,data,reload,task,startTask}:{page:s
   const title:Record<string,string>={...catalogPages,dashboard:'Anasayfa','stock-issues':'Stok Çıkışları',materials:'Malzeme Yönetimi','stock-count':'Stok Sayımı','count-history':'Sayım Geçmişi',invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler',users:'Kullanıcı Yönetimi','company-team':'Şirket ve Ekip',activities:'Sistem Aktiviteleri',profile:'Profil'};
   if(page==='reports')return <ReportAnalytics data={data}/>;
   return <div className="space-y-4 inventory-page">
-    <header className="rounded-xl bg-[#103854] p-5 text-white"><h1 className="text-2xl font-bold">{title[page]}</h1></header>
+    {page!=='dashboard'&&<header className="rounded-xl bg-[#103854] p-5 text-white"><h1 className="text-2xl font-bold">{title[page]}</h1></header>}
     {['materials','stock-count','count-history','invoices'].includes(page)&&<RecordFilters branches={data.branches} branch={filter} setBranch={setFilter} mode={mode} setMode={setMode} period={period} setPeriod={setPeriod} search={search} setSearch={setSearch}/>}
     {Object.hasOwn(catalogPages,page)&&<CatalogPage page={page} data={data} save={save}/>}
-    {page==='dashboard'&&<Home data={data} save={save} start={startTask}/>}
+    {page==='dashboard'&&<Home navigate={navigate} data={data} save={save} start={startTask}/>}
     {page==='activities'&&<ActivityPage/>}
     {page==='stock-issues'&&<StockIssues data={data} save={save}/>}
     {page==='profile'&&<ProfilePage/>}

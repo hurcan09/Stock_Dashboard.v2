@@ -18,8 +18,9 @@ function AppContent() {
   },[]);
   const lastPage=useRef('');
   useEffect(()=>{if(lastPage.current===page)return;lastPage.current=page;void api('activities',{page}).catch(()=>{});},[page]);
-  return <Layout currentPage={page} onPageChange={next=>{setTask(undefined);setPage(next);void reload().catch(()=>{});}} inventory={data}>
-    {data?<InventoryPanel key={page} page={page} data={data} reload={reload} task={task} startTask={item=>{setTask(item);setPage('stock-count');}}/>:<p role="status">{error||'Yükleniyor…'}</p>}
+  function navigate(next:string){setTask(undefined);setPage(next);void reload().catch(()=>{});}
+  return <Layout currentPage={page} onPageChange={navigate} inventory={data}>
+    {data?<InventoryPanel key={page} navigate={navigate} page={page} data={data} reload={reload} task={task} startTask={item=>{setTask(item);setPage('stock-count');}}/>:<p role="status">{error||'Yükleniyor…'}</p>}
   </Layout>;
 }
 export default function App(){return <AuthProvider><AppContent/></AuthProvider>;}

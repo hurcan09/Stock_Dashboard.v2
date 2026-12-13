@@ -26,6 +26,8 @@ sqlite.exec(readFileSync(new URL('./drizzle/0004_operations.sql',import.meta.url
 
 sqlite.exec(readFileSync(new URL('./drizzle/0005_google.sql',import.meta.url),'utf8'));
 
+sqlite.exec(readFileSync(new URL('./drizzle/0006_ultimate.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('./drizzle/0007_premium.sql',import.meta.url),'utf8'));
 const DB = {
   prepare(sql) {
     const statement = sqlite.prepare(sql);
@@ -67,7 +69,7 @@ createServer(async (incoming,outgoing) => {
       method:incoming.method,headers:incoming.headers,
       body:['GET','HEAD'].includes(incoming.method)?undefined:Buffer.concat(chunks)
     });
-    const response = await app.fetch(request,{DB,GOOGLE_CLIENT_ID:process.env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:process.env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:process.env.GOOGLE_REDIRECT_URI});
+    const response = await app.fetch(request,{DB,EGE_SUPERADMIN_ID:process.env.EGE_SUPERADMIN_ID,GOOGLE_CLIENT_ID:process.env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:process.env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:process.env.GOOGLE_REDIRECT_URI});
     const headers=Object.fromEntries(response.headers);
     const cookies=response.headers.getSetCookie();
     if(cookies.length)headers['set-cookie']=cookies;

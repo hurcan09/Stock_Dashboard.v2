@@ -10,25 +10,26 @@ const match=(s:string,q:string)=>s.toLocaleLowerCase('tr').includes(q.trim().toL
 type Table={head:string[];rows:ReactNode[][]};
 type Point={label:string;value:number};
 
-function Chart({title,points,line=false,format=String}:{title:string;points:Point[];line?:boolean;format?:(n:number)=>string}){
+function Chart({title,points,line:initialLine=false,format=String}:{title:string;points:Point[];line?:boolean;format?:(n:number)=>string}){
  const [selected,setSelected]=useState('');
+ const [line,setLine]=useState(initialLine);
  const active=points.find(p=>p.label===selected)||points.at(-1);
  const max=Math.max(1,...points.map(p=>p.value));
  const width=Math.max(420,points.length*74+65);
  const x=(i:number)=>55+(i+0.5)*(width-65)/points.length;
  const y=(v:number)=>175-v/max*135;
- return <section className="report-box"><h2>{title}</h2>
+ return <section className="report-box ege-chart-card"><h2>{title}</h2><label>Grafik türü <select value={line?'line':'bar'} onChange={e=>setLine(e.target.value==='line')}><option value="bar">Sütun</option><option value="line">Çizgi</option></select></label>
   {!points.length?<p>Bu filtrelerle gösterilecek kayıt yok.</p>:<>
   <div className="report-scroll"><svg width={width} height="214" role="img" aria-label={title}>
-   {[0,.25,.5,.75,1].map(p=><g key={p}><line x1="52" x2={width-8} y1={y(max*p)} y2={y(max*p)} stroke="#dce9ef"/><text x="48" y={y(max*p)+4} textAnchor="end" fontSize="9" fill="#31556b">{format(Math.round(max*p))}</text></g>)}
-   {line&&<polyline fill="none" stroke="#087e8b" strokeWidth="3" points={points.map((p,i)=>x(i)+','+y(p.value)).join(' ')}/>}
-   {points.map((p,i)=><g key={p.label}>
+   {[0,.25,.5,.75,1].map(p=><g key={p}><line x1="52" x2={width-8} y1={y(max*p)} y2={y(max*p)} stroke="#e2e8f0" strokeDasharray="4 4"/><text x="48" y={y(max*p)+4} textAnchor="end" fontSize="9" fill="#31556b">{format(Math.round(max*p))}</text></g>)}
+   {line&&<polyline fill="none" stroke="#087c89" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={points.map((p,i)=>x(i)+','+y(p.value)).join(' ')}/>}
+   {points.map((p,i)=><g key={p.label} onClick={()=>setSelected(p.label)} className="ege-chart-point">
     <title>{p.label+' · '+format(p.value)}</title>
-    {line?<circle cx={x(i)} cy={y(p.value)} r="5" fill="#087e8b"/>:<rect x={x(i)-15} y={y(p.value)} width="30" height={175-y(p.value)} rx="4" fill="#146491"/>}
+    {line?<circle cx={x(i)} cy={y(p.value)} r="5" fill="#087c89" stroke="#ffffff" strokeWidth="2"/>:<rect x={x(i)-15} y={y(p.value)} width="30" height={175-y(p.value)} rx="6" fill="#087c89" className="ege-chart-bar"/>}
     <text x={x(i)} y="195" textAnchor="middle" fontSize="10" fill="#244a60">{p.label}</text>
    </g>)}
   </svg></div>
-  <label>Grafik detayı <select value={active?.label} onChange={e=>setSelected(e.target.value)}>{points.map(p=><option key={p.label}>{p.label}</option>)}</select></label> <strong>{active&&format(active.value)}</strong>
+  <label className="ege-chart-detail">Grafik detayı <select value={active?.label} onChange={e=>setSelected(e.target.value)}>{points.map(p=><option key={p.label}>{p.label}</option>)}</select></label> <strong>{active&&format(active.value)}</strong>
   </>}
  </section>;
 }
@@ -79,6 +80,38 @@ export default function ReportAnalytics({data}:{data:Inventory}){
  const line=Array.from(byDate,([label,value])=>({label,value})).sort((a,b)=>a.label.localeCompare(b.label));
  const bars=data.branches.filter(b=>inBranch(b.id)).map(b=>({label:b.name,value:counts.filter(c=>c.branch===b.id).reduce((n,c)=>n+c.lines.length,0)}));
  const table=tables[modal];
+
+ const stockBars=data.branches.filter(b=>inBranch(b.id)).map(b=>({
+  label:b.name,
+  value:candidates.filter(p=>p.branch===b.id)
+   .reduce((sum,p)=>sum+p.quantity*p.price,0)
+ }));
+
+ function previousPeriod(){
+  if(!period)return '';
+  const parts=period.split('-').map(Number);
+  const d=new Date(Date.UTC(parts[0],(parts[1]||1)-1,parts[2]||1));
+  if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()-1);
+  else if(mode==='month')d.setUTCMonth(d.getUTCMonth()-1);
+  else d.setUTCDate(d.getUTCDate()-1);
+  return d.toISOString().slice(0,mode==='year'?4:mode==='month'?7:10);
+ }
+
+ const previous=previousPeriod();
+
+ const previousInvoices=previous?data.invoices
+  .filter(i=>inBranch(i.branch)&&inPeriod(i.date,mode,previous)&&match(i.number,invoice))
+  .map(i=>({...i,lines:i.lines.filter(l=>!product.trim()||
+   ids.has(l.id)||(!data.products.some(p=>p.id===l.id)&&match(l.name,product)))}))
+  .filter(i=>i.lines.length):[];
+
+ const previousTotal=previousInvoices.reduce((n,i)=>n+invoiceTotal(i),0);
+ const currentTotal=invoices.reduce((n,i)=>n+invoiceTotal(i),0);
+
+ const comparisons=[
+  {label:'Fatura toplamı',current:currentTotal,previous:previousTotal,format:currency},
+  {label:'Fatura sayısı',current:invoices.length,previous:previousInvoices.length,format:String}
+ ];
  return <div className="report-area inventory-page">
   <header className="report-title"><h1>Raporlar ve İstatistikler</h1></header>
   <div className="report-box report-filters">
@@ -88,8 +121,32 @@ export default function ReportAnalytics({data}:{data:Inventory}){
    <label>Malzeme <input value={product} onChange={e=>setProduct(e.target.value)} placeholder="Ürün adı veya barkod"/></label>
    <button type="button" onClick={()=>{setBranch('');setPeriod('');setInvoice('');setProduct('');}}>Filtreleri temizle</button>
   </div>
-  <div className="report-metrics">{Object.entries(summary).map(([label,value])=><button className="report-box" key={label} onClick={()=>{setModal(label);setValueMode(mode);setValuePeriod(period);dialog.current?.showModal();}}><span>{label}</span><strong>{value}</strong><small>Detayları göster</small></button>)}</div>
-  <div className="report-charts"><Chart title="Şubelere göre sayılan kalemler" points={bars}/><Chart title="Günlük fatura tutarı" points={line} line format={currency}/></div>
+  <div className="report-metrics">{Object.entries(summary).map(([label,value])=><button className="report-box ege-report-metric" data-metric={label} key={label} onClick={()=>{setModal(label);setValueMode(mode);setValuePeriod(period);dialog.current?.showModal();}}><span>{label}</span><strong>{value}</strong><small>Detayları göster</small></button>)}</div>
+  <section className="report-box ege-comparison">
+    <h2>Dönem karşılaştırması</h2>
+    {!previous?<p>Karşılaştırma için yukarıdan gün, ay veya yıl seçin.</p>:<>
+     <p>{period} / {previous}</p>
+     <div className="ege-comparison-grid">
+      {comparisons.map(c=>{
+       const change=c.previous?(c.current-c.previous)/c.previous*100:null;
+       return <article key={c.label}>
+        <span>{c.label}</span>
+        <strong>{c.format(c.current)}</strong>
+        <small>Önceki dönem: {c.format(c.previous)}</small>
+        <span className="ege-change">
+         {change===null?'Yüzdesel değişim hesaplanamıyor':
+          (change>0?'+':'')+change.toLocaleString('tr-TR',{maximumFractionDigits:1})+'%'}
+        </span>
+       </article>;
+      })}
+     </div>
+    </>}
+   </section>
+   <div className="report-charts">
+    <Chart title="Şubelere göre sayılan kalemler" points={bars}/>
+    <Chart title="Günlük fatura tutarı" points={line} line format={currency}/>
+    <Chart title="Şubelere göre güncel stok değeri" points={stockBars} format={currency}/>
+   </div>
   <dialog className="report-dialog" ref={dialog} aria-labelledby="report-dialog-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
    <div className="report-dialog-body"><header><h2 id="report-dialog-title">{modal}</h2><button autoFocus aria-label="Pencereyi kapat" onClick={()=>dialog.current?.close()}>×</button></header>
    {modal==='Stok değeri'&&<><div className="report-filters"><Period mode={valueMode} setMode={setValueMode} period={valuePeriod} setPeriod={setValuePeriod}/><button onClick={()=>setValuePeriod('')}>Dönemi temizle</button></div><p>Tarih seçildiğinde fiyatı kaydedilmiş sayım kalemleri gösterilir. Tarihsiz görünüm güncel stok değeridir.</p></>}

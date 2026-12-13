@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ege Envanter · Hesap</title><link rel="stylesheet" href="/gate.css"><main class="welcome"><section class="gate"><div class="form"><h1>Giriş yap</h1><p class="muted">Ege Envanter panelinize erişin.</p><form><div id="person" hidden><label for="name">Ad soyad</label><input id="name" maxlength="80" autocomplete="name"><label for="membership">Üyelik türü</label><select id="membership"><option value="owner">Şirket kur · Sistem Kurucusu</option><option value="invite">Davetle katıl</option></select><div id="company-field"><label for="company">Şirket adı</label><input id="company" maxlength="100" autocomplete="organization"><label for="tracking">Stok çıkışlarını nasıl takip edeceksiniz?</label><select id="tracking"><option value="manual">Manuel çıkış kaydı</option><option value="count">Onaylı sayım farklarından tahmini çıkış</option></select></div><div id="invite-field" hidden><label for="invite">Davet kodu</label><input id="invite" maxlength="48"></div></div><div id="credentials"><label for="email">E-posta adresi</label><input id="email" type="email" autocomplete="email" required><label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required maxlength="256"></div><button class="primary">Giriş yap</button></form><a id="google" href="/api/google/start" hidden>Google ile devam et</a><div class="msg" role="status"></div></div><aside class="brand"><img src="/ege-envanter.png" alt=""><h2>Ege Envanter</h2><button id="switch">Kayıt ol</button></aside></section></main><script>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ege Envanter · Hesap</title><link rel="stylesheet" href="/gate.css"><main class="welcome"><section class="gate"><div class="form"><h1>Giriş yap</h1><p class="muted">Ege Envanter panelinize erişin.</p><form><div id="person" hidden><label for="name">Ad soyad</label><input id="name" maxlength="80" autocomplete="name"><label for="membership">Üyelik türü</label><select id="membership"><option value="owner">Şirket kur · Sistem Kurucusu</option><option value="invite">Davetle katıl</option></select><div id="company-field"><label for="company">Şirket adı</label><input id="company" maxlength="100" autocomplete="organization"><label for="tracking">Stok çıkışlarını nasıl takip edeceksiniz?</label><select id="tracking"><option value="manual">Manuel çıkış kaydı</option><option value="count">Onaylı sayım farklarından tahmini çıkış</option></select></div><div id="invite-field" hidden><label for="invite">Davet kodu</label><input id="invite" maxlength="48"></div></div><div id="credentials"><label for="email">E-posta adresi</label><input id="email" type="email" autocomplete="email" required><label for="pw">Şifre</label><div class="password-wrap"><input id="pw" type="password" autocomplete="current-password" required maxlength="256"><button type="button" class="password-toggle" id="toggle-password" aria-pressed="false">Göster</button></div></div><button class="primary">Giriş yap</button></form><a id="google" href="/api/google/start" hidden>Google ile devam et</a><div class="msg" role="status"></div></div><aside class="brand"><img src="/ege-envanter.png" alt=""><h2>Ege Envanter</h2><p class="brand-description">Stoklarınızı, depolarınızı ve şirket operasyonlarınızı tek bir platformdan yönetin.</p><button id="switch">Kayıt ol</button><small class="brand-copyright">© 2026 Ege Labs</small></aside></section></main><script>
 const googleStatus=new URLSearchParams(location.search).get('google');const googleFinish=googleStatus==='finish';let signup=false;const el=s=>document.querySelector(s);
 const sync=()=>{const owner=el('#membership').value==='owner';el('#company-field').hidden=!owner;el('#invite-field').hidden=owner;el('#company').required=signup&&owner;el('#invite').required=signup&&!owner;};
 el('#membership').onchange=sync;
@@ -13,4 +13,35 @@ if(googleFinish){
  if(googleStatus==='error')el('.msg').textContent='Google girişi tamamlanamadı. Tekrar deneyin.';
  if(googleStatus==='existing')el('.msg').textContent='Bu e-posta kayıtlı. Mevcut giriş yönteminizi kullanın.';
 }
+const passwordToggle = el('#toggle-password');
+
+passwordToggle.addEventListener('click', () => {
+    const password = el('#pw');
+    const visible = password.type === 'password';
+
+    password.type = visible ? 'text' : 'password';
+    passwordToggle.textContent = visible ? 'Gizle' : 'Göster';
+    passwordToggle.setAttribute('aria-pressed', String(visible));
+});
+
+el('#switch').addEventListener('click', () => {
+    el('#pw').type = 'password';
+    passwordToggle.textContent = 'Göster';
+    passwordToggle.setAttribute('aria-pressed', 'false');
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el('.form').animate(
+            [
+                {opacity: 0, transform: 'translateY(12px)'},
+                {opacity: 1, transform: 'translateY(0)'}
+            ],
+            {duration: 350, easing: 'ease-out'}
+        );
+
+        el('.brand').animate(
+            [{opacity: .65}, {opacity: 1}],
+            {duration: 400, easing: 'ease-out'}
+        );
+    }
+});
 </script></html>

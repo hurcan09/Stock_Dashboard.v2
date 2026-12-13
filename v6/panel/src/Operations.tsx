@@ -1,12 +1,13 @@
-import { Boxes, ClipboardCheck, ArrowUpRight, MapPin, CalendarDays, AlertTriangle } from 'lucide-react';
+import { Boxes, ClipboardCheck, ArrowUpRight, MapPin, CalendarDays, AlertTriangle, Coins } from 'lucide-react';
 import {useEffect,useRef,useState,type ReactNode,type FormEvent} from 'react';
 import {api,type Inventory} from './InventoryPanel';
 import {dayKey} from './recordFilters';
+import {usePreference} from './workspacePreferences';
 
 export const box='rounded-xl border border-slate-200 bg-white p-4 sm:p-5';
-export const field='block w-full rounded-lg border border-slate-300 p-2';
-export const button='rounded-lg bg-cyan-800 px-4 py-2 font-semibold text-white disabled:opacity-50';
-export const muted='rounded-lg border border-slate-300 px-3 py-2';
+export const field='ege-form-field block w-full rounded-lg border border-slate-300 p-2';
+export const button='ege-btn-primary rounded-lg bg-cyan-800 px-4 py-2 font-semibold text-white disabled:opacity-50';
+export const muted='ege-btn-secondary rounded-lg border border-slate-300 px-3 py-2';
 export const states:Record<string,string>={manager_pending:'Yönetici onayı bekliyor',owner_pending:'Sistem Kurucusu onayı bekliyor',approved:'Onaylandı',rejected:'Düzeltme bekliyor'};
 export const time=(date:string)=>new Date(date).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
 export type Task={id:string;title:string;branch:string;due:string};
@@ -24,11 +25,11 @@ export function ActionForm({children,submit,action}:{children:ReactNode;submit:s
  const [status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  async function save(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setStatus('');setBusy(true);
-  try{await action(new FormData(e.currentTarget));setStatus('Kaydedildi.');}
+  try{await action(new FormData(e.currentTarget));setStatus('Kaydedildi.');window.dispatchEvent(new CustomEvent('ege:toast',{detail:{text:'İşlem başarıyla tamamlandı.'}}));}
   catch(error){setStatus(error instanceof Error?error.message:'İşlem tamamlanamadı.');}
   finally{setBusy(false);}
  }
- return <form className="grid gap-3" onSubmit={save}>{children}<div className="flex justify-end"><button className={button} disabled={busy}>{busy?'Kaydediliyor…':submit}</button></div>{status&&<p role="status">{status}</p>}</form>;
+ return <form className="ege-action-form grid gap-3" onSubmit={save}>{children}<div className="flex justify-end"><button className={button} disabled={busy}>{busy?'Kaydediliyor…':submit}</button></div>{status&&<p role="status">{status}</p>}</form>;
 }
 export function Branch({branches,value,onChange}:{branches:Inventory['branches'];value?:string;onChange?:(v:string)=>void}){
  return <label>Şube<select className={field} name="branch" required value={value} onChange={onChange&& (e=>onChange(e.target.value))}>{branches.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>;
@@ -49,11 +50,67 @@ export function ProfilePage({compact=false}:{compact?:boolean}){
 type Event={id:number;page:string;action:string;at:string;name:string;public_id:number|null};
 export function ActivityPage(){
  const [rows,setRows]=useState<Event[]>(),[error,setError]=useState('');
+ const [query,setQuery]=useState('');
+ const [page,setPage]=useState('');
+ const [action,setAction]=useState('');
+ const [from,setFrom]=useState('');
+ const [to,setTo]=useState('');
+
  const load=()=>api('activities').then(setRows).catch(e=>setError(e.message));
  useEffect(()=>{void load();},[]);
- return <section className={box}><div className="mb-3 flex justify-end"><button className={muted} onClick={load}>Yenile</button></div>
-  {rows?.map(row=><article className="border-t py-3" key={row.id}><strong>{row.name}{row.public_id?' · '+row.public_id:''}</strong><p>{row.page} · {row.action}</p><small>{time(row.at.replace(' ','T')+'Z')}</small></article>)}
-  <p role="status">{error|| (!rows?'Aktiviteler yükleniyor…':rows.length?'':'Henüz aktivite yok.')}</p>
+
+ const timestamp=(s:string)=>{
+  const value=s.replace(' ','T');
+  return /(?:Z|[+-]\d{2}:\d{2})$/.test(value)?value:value+'Z';
+ };
+
+ const pages=[...new Set(rows?.map(r=>r.page)||[])];
+ const actions=[...new Set(rows?.map(r=>r.action)||[])];
+
+ const filtered=(rows||[]).filter(r=>{
+  const day=dayKey(timestamp(r.at));
+  return (!page||r.page===page)&&(!action||r.action===action)
+   &&(!from||day>=from)&&(!to||day<=to)
+   &&[r.name,r.public_id,r.page,r.action].join(' ')
+    .toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr'));
+ }).sort((a,b)=>Date.parse(timestamp(b.at))-Date.parse(timestamp(a.at)));
+
+ return <section className={box}>
+  <div className="ege-smart-toolbar">
+   <strong>Sistem aktivite geçmişi</strong>
+   <button className={muted} onClick={load}>Yenile</button>
+  </div>
+  <div className="report-filters">
+   <label>Kullanıcı ara<input className={field} value={query}
+    onChange={e=>setQuery(e.target.value)}/></label>
+   <label>Ekran<select className={field} value={page}
+    onChange={e=>setPage(e.target.value)}>
+    <option value="">Tümü</option>
+    {pages.map(p=><option key={p}>{p}</option>)}
+   </select></label>
+   <label>İşlem<select className={field} value={action}
+    onChange={e=>setAction(e.target.value)}>
+    <option value="">Tümü</option>
+    {actions.map(a=><option key={a}>{a}</option>)}
+   </select></label>
+   <label>Başlangıç<input className={field} type="date"
+    value={from} onChange={e=>setFrom(e.target.value)}/></label>
+   <label>Bitiş<input className={field} type="date"
+    value={to} onChange={e=>setTo(e.target.value)}/></label>
+   <button className={muted} onClick={()=>{
+    setQuery('');setPage('');setAction('');setFrom('');setTo('');
+   }}>Filtreleri temizle</button>
+  </div>
+  <p className="my-4">{filtered.length} / {rows?.length||0} aktivite</p>
+  <div className="ege-timeline">
+   {filtered.map(row=><article key={row.id}>
+    <small>{time(timestamp(row.at))}</small>
+    <strong>{row.name}{row.public_id?' · '+row.public_id:''}</strong>
+    <p>{row.page} · {row.action}</p>
+   </article>)}
+  </div>
+  <p role="status">{error||(!rows?'Aktiviteler yükleniyor…':
+   !filtered.length?'Eşleşen aktivite bulunamadı.':'')}</p>
  </section>;
 }
 function Weather(){
@@ -87,27 +144,77 @@ export function Home({data,save,start,navigate}:{navigate:(page:string)=>void;da
  const [period,setPeriod]=useState<'daily'|'weekly'|null>(null),[edit,setEdit]=useState<Task|null>(),[branch,setBranch]=useState('');
  const owner=data.role==='owner';
  const pending=data.counts.filter(c=>c.status==='manager_pending'||c.status==='owner_pending').length;
- const actions=[
+ const stockValue = data.products.reduce(
+    (total, p) => total + p.quantity * p.price / 100, 0
+  );
+
+  const formattedStockValue = stockValue.toLocaleString('tr-TR', {
+    style: 'currency',
+    currency: 'TRY'
+  });
+
+  const actions=[
+  {label:'Toplam stok değeri',value:formattedStockValue,page:'reports',icon:Coins},
   {label:'Malzemeler',value:data.products.length,page:'materials',icon:Boxes},
   {label:'Onay bekleyen sayım',value:pending,page:'stock-count',icon:ClipboardCheck},
   {label:'Kritik stok',value:data.products.filter(p=>p.quantity<=p.minimum).length,page:'materials',icon:AlertTriangle}
  ];
+ const [customize,setCustomize]=useState(false);
+ const [order,setOrder]=usePreference<string[]>('dashboard-order',[]);
+ const [hidden,setHidden]=usePreference<string[]>('dashboard-hidden',[]);
+
+ const ordered=[...actions].sort((a,b)=>{
+  const index=(label:string)=>{
+   const i=order.indexOf(label);
+   return i<0?order.length+actions.findIndex(x=>x.label===label):i;
+  };
+  return index(a.label)-index(b.label);
+ });
+
+ const [dragCard,setDragCard]=useState('');
+ const [sizes,setSizes]=usePreference<Record<string,string>>('premium-card-sizes',{});
+ function dropCard(target:string){if(!dragCard||dragCard===target)return;const next=ordered.map(a=>a.label).filter(x=>x!==dragCard);next.splice(next.indexOf(target),0,dragCard);setOrder(next);setDragCard('');}
+ function moveCard(label:string,direction:number){
+  const next=ordered.map(a=>a.label);
+  const i=next.indexOf(label),j=i+direction;
+  if(j<0||j>=next.length)return;
+  [next[i],next[j]]=[next[j],next[i]];
+  setOrder(next);
+ }
+
  return <div className="workspace-home">
-  <header className="workspace-hero">
-   <p><CalendarDays size={15}/>{new Intl.DateTimeFormat('tr-TR',{dateStyle:'full',timeZone:'Europe/Istanbul'}).format(new Date())}</p>
-   <h1>{data.company}</h1>
-   <div><MapPin size={16}/>{data.branches.length===1?data.branches[0].name:data.branches.length+' yetkili şube'}</div>
-  </header>
-  <nav className="workspace-metrics" aria-label="Stok ve sayım işlemleri">{actions.map(({label,value,page,icon:Icon})=>
-   <button key={label} onClick={()=>navigate(page)}><span className="metric-icon"><Icon size={19}/></span><strong>{value}</strong><span>{label}</span><ArrowUpRight className="metric-arrow" size={15}/></button>
+  <div className="ege-customize">
+    <button className={muted} onClick={()=>setCustomize(true)}>
+     Ana sayfayı kişiselleştir
+    </button>
+    <button className={muted} onClick={()=>{setOrder([]);setHidden([]);setSizes({});}}>
+     Varsayılana dön
+    </button>
+   </div>
+   {customize&&<Dialog title="Ana sayfa kartları" close={()=>setCustomize(false)}>
+    {ordered.map((a,i)=><div className="ege-customize-row" key={a.label}>
+     <label><input type="checkbox" checked={!hidden.includes(a.label)}
+      onChange={e=>setHidden(old=>e.target.checked?
+       old.filter(x=>x!==a.label):[...old,a.label])}/> {a.label}</label>
+     <select aria-label={a.label+' boyutu'} value={sizes[a.label]||'normal'} onChange={e=>setSizes(old=>({...old,[a.label]:e.target.value}))}><option value="normal">Normal</option><option value="wide">Geniş</option></select>
+     <button aria-label={a.label+' yukarı taşı'} disabled={i===0}
+      onClick={()=>moveCard(a.label,-1)}>↑</button>
+     <button aria-label={a.label+' aşağı taşı'} disabled={i===ordered.length-1}
+      onClick={()=>moveCard(a.label,1)}>↓</button>
+    </div>)}
+    <p>Değişiklikler otomatik kaydedilir.</p>
+    <button className={button} onClick={()=>setCustomize(false)}>Tamam</button>
+   </Dialog>}
+   <nav className="workspace-metrics" aria-label="Stok ve sayım işlemleri">{ordered.filter(a=>!hidden.includes(a.label)).map(({label,value,page,icon:Icon})=>
+   <button key={label} data-metric={label} data-size={sizes[label]||'normal'} draggable onDragStart={e=>{setDragCard(label);e.dataTransfer.setData('text/plain',label);}} onDragEnd={()=>setDragCard('')} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();dropCard(label);}} onClick={()=>navigate(page)}><span className="metric-icon"><Icon size={19}/></span><strong>{value}</strong><span>{label}</span><ArrowUpRight className="metric-arrow" size={15}/></button>
   )}</nav>
   <div className="workspace-columns">
-  <section className={box}><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Planlanan sayımlar</h2>{owner&&data.branches.length>0&&<button className={button} onClick={()=>{setBranch(data.branches[0].id);setEdit(null);}}>Sayım görevi oluştur</button>}</div>
+  <section className={box+" ege-planned-counts"}><div className="flex items-center justify-between gap-3"><h2 className="font-bold">Planlanan sayımlar</h2>{owner&&data.branches.length>0&&<button className={button} onClick={()=>{setBranch(data.branches[0].id);setEdit(null);}}>Sayım görevi oluştur</button>}</div>
    {data.tasks?.map(task=>{const record=data.counts.find(c=>c.task===task.id&&c.status!=='rejected');
     return <article className="mt-3 border-t pt-3" key={task.id}><strong>{task.title}</strong><p>{data.branches.find(b=>b.id===task.branch)?.name} · {task.due.split('-').reverse().join('.')} · {record?states[record.status||'approved']:'Planlandı'}</p>
     {!record&&<div className="mt-2 flex gap-2">{owner&&<button className={muted} onClick={()=>{setBranch(task.branch);setEdit(task);}}>Düzenle</button>}<button className={button} onClick={()=>start(task)}>Sayıma git</button></div>}</article>;
    })}
-   {!data.tasks?.length&&<p>Planlanmış sayım yok.</p>}
+   {!data.tasks?.length&&<div className="ege-empty-count"><CalendarDays size={30}/><strong>Planlanmış sayım yok.</strong><span>Yeni sayım görevleri burada görüntülenecek.</span></div>}
   </section>
   <aside className="workspace-aside"><Weather/>{(['daily','weekly'] as const).map(key=><section key={key} className={box}>
    <h2 className="font-bold">{key==='daily'?'Günlük not':'Haftalık not'}</h2>

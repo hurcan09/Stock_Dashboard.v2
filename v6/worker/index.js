@@ -1,3 +1,5 @@
+import {premium} from './premium.js';
+import {ultimate} from './ultimate.js';
 import { googleAuth, googleEnabled } from './google.js';
 import { operationsApi,logActivity,profile } from './operations.js';
 import { ensureFixture, inventoryApi, readInventory } from './inventory.js';
@@ -43,6 +45,8 @@ export default {async fetch(req,env){
  if(expected&&expected!==session?.member)return json({error:'Etkin hesap değişti.',sessionChanged:true},409);
  const knownDemo=session&&accounts.find(a=>a.id===session.member);
  if(knownDemo)await ensureFixture(db,knownDemo.email);
+ if(path==='/api/premium'){if(!session)return json({},401);return premium(db,req,await memberships.get(session.member),session.member);}
+ if(path==='/api/ultimate'){if(!session)return json({},401);return ultimate(db,req,await memberships.get(session.member),session.member,env);}
  if(path==='/api/profile'||path==='/api/activities')return operationsApi(db,req,path,session?.member,session&&await memberships.get(session.member));
  if(path.startsWith('/api/inventory')){
   if(!session)return json({error:'Oturum açın.'},401);

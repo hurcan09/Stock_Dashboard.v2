@@ -26,3 +26,7 @@ dist-ssr
 
 /build-v6/
 /.ege-data/
+
+/.ege-data-local/
+/Ege-V6-Render.patch
+/v6/design-references/

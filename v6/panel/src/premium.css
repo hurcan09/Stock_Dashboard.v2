@@ -1,0 +1,20 @@
+/* Ege Premium motion: transform/opacity only for entry animations */
+:root{--ege-motion: cubic-bezier(.22,1,.36,1);--ege-accent:#087c89}
+@keyframes egePremiumEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes egePremiumDialog{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes egePremiumSlide{from{opacity:0;translate:24px 0}to{opacity:1;translate:0 0}}
+@keyframes egePremiumBar{from{scale:1 .05;opacity:.4}to{scale:1 1;opacity:1}}
+.ege-premium-page{min-width:0;animation:egePremiumEnter .32s var(--ege-motion) both}
+.workspace-metrics button{animation:egePremiumEnter .4s var(--ege-motion) both;transition:transform .22s var(--ege-motion),box-shadow .22s,border-color .22s!important}
+.workspace-metrics button:nth-child(2){animation-delay:45ms}.workspace-metrics button:nth-child(3){animation-delay:90ms}.workspace-metrics button:nth-child(4){animation-delay:135ms}
+.workspace-metrics button[data-size=wide]{grid-column:span 2}.workspace-metrics button[draggable=true]{cursor:grab}.workspace-metrics button:active{cursor:grabbing}
+.stock-shell dialog[open]:not(.ege-nav-mobile){animation:egePremiumDialog .3s var(--ege-motion) both}.stock-shell dialog::backdrop{background:#0b223b66}
+.stock-shell .ege-nav-mobile[open]{animation:egePremiumEnter .3s var(--ege-motion) both}.ege-children:not([hidden]){animation:egePremiumEnter .22s var(--ege-motion) both}
+.ege-chart-bar{transform-box:fill-box;transform-origin:center bottom;animation:egePremiumBar .65s var(--ege-motion) both}.ege-chart-point{cursor:pointer}.ege-chart-point:hover{opacity:.75}
+.ege-premium-toast{position:fixed;right:20px;bottom:85px;z-index:1000;background:#10354b;color:white;padding:14px 18px;border-radius:12px;box-shadow:0 12px 32px #10354b30;display:flex;gap:16px;align-items:center;animation:egePremiumSlide .32s var(--ege-motion);max-width:calc(100vw - 40px)}
+.ege-premium-toast button{font-size:20px}.ege-view-select{display:flex;align-items:center;gap:10px;margin:10px 0}.ege-view-select select,.ege-smart-toolbar select,.ege-chart-card select{border:1px solid #cbd5df;border-radius:8px;padding:8px;max-width:100%}
+.ege-premium-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.ege-premium-products button{display:grid;gap:8px;text-align:left;border:1px solid #dce3e9;border-radius:12px;padding:18px;background:#fff;color:#223548;transition:transform .2s,box-shadow .2s}.ege-premium-products button:hover{transform:translateY(-3px);box-shadow:0 8px 24px #10354b18}.ege-premium-products small{color:#64748b}
+.ege-compact .ege-enterprise-table td,.ege-compact .ege-enterprise-table th{padding:7px 10px!important}.ege-enterprise-table [data-pin=true]{position:sticky;left:0;z-index:2;background:#fff!important;box-shadow:2px 0 5px #10354b15}.ege-enterprise-table th[draggable=true]{cursor:grab}
+[data-ege-theme=dark] .ege-premium-products button,[data-ege-theme=dark] .ege-enterprise-table [data-pin=true]{background:#1b2938!important;color:#e2e8f0;border-color:#34485c}
+@media(max-width:740px){.workspace-metrics button[data-size=wide]{grid-column:1/-1}.ege-premium-toast{bottom:20px}}
+@media(prefers-reduced-motion:reduce){.ege-premium-page,.workspace-metrics button,.stock-shell dialog[open],.ege-children,.ege-chart-bar,.ege-premium-toast{animation:none!important;transition:none!important}.ege-premium-products button:hover{transform:none}}

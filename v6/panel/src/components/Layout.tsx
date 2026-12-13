@@ -1,4 +1,10 @@
 import '../navigation.css';
+import '../enterprise-design.css';
+import '../unified-workspace.css';
+import {Warehouse,Wallet,Smartphone,Building2,BrainCircuit,Layers,Star,Search,CalendarDays,Zap,Palette,HelpCircle,Columns3,Pencil} from 'lucide-react';
+import {accountStorage} from '../utils/accountStorage';
+const dispatchWorkspace=(kind:string,id:string)=>window.dispatchEvent(new CustomEvent('ege:'+kind,{detail:id}));
+
 import {catalogPages} from '../CatalogPage';
 // src/components/Layout.tsx - GÜNCELLENMİŞ VERSİYON (Mobil menü düzeltmesi)
 import React, { ReactNode, useState, useEffect, useCallback } from 'react';
@@ -117,6 +123,13 @@ const SideMenu: React.FC<{
   onCloseMobileMenu: () => void;
 }> = ({ currentPage, onPageChange, isMobileMenuOpen, onCloseMobileMenu }) => {
   const [showUserSection, setShowUserSection] = useState(false);
+  const [sidebarPinned, setSidebarPinned] = useState(
+    () => localStorage.getItem('ege-sidebar-pinned') === 'true'
+  );
+
+  useEffect(() => {
+    localStorage.setItem('ege-sidebar-pinned', String(sidebarPinned));
+  }, [sidebarPinned]);
   const { user, canViewPage, getRoleDisplayName } = useAuth();
   
   // MENÜ ÖĞELERİ - Yetkilere göre filtrelenecek
@@ -146,6 +159,7 @@ const SideMenu: React.FC<{
     {name:'Şirket yönetimi',icon:Users,ids:['company-team','units','users','activities']}
   ];
   const [expanded,setExpanded]=useState('');
+  const advanced=[{id:'Inventory',label:'Envanter Yönetimi',Icon:Package},{id:'Warehouse',label:'Depo Yönetimi',Icon:Warehouse},{id:'Finance',label:'Finans Yönetimi',Icon:Wallet},{id:'Security',label:'Güvenlik Yönetimi',Icon:Shield},{id:'Mobile',label:'Mobil İşlemler',Icon:Smartphone},{id:'SaaS',label:'Abonelik Yönetimi',Icon:Building2},{id:'AI',label:'Akıllı Stok Analizi',Icon:BrainCircuit}];
   useEffect(()=>{setExpanded(groups.find(g=>g.ids.includes(currentPage))?.name||'');},[currentPage]);
   const dialog=React.useRef<HTMLDialogElement>(null);
   useEffect(()=>{
@@ -169,7 +183,18 @@ const SideMenu: React.FC<{
     };
     return <>
       <div className="ege-nav-brand"><img src="/ege-envanter.png" alt=""/><strong className="ege-caption">Ege Envanter</strong>
-       {mobile&&<button className="ege-dismiss" aria-label="Menüyü kapat" onClick={onCloseMobileMenu}><X size={20}/></button>}</div>
+       {!mobile && (
+  <button
+    className="ege-pin ege-caption"
+    title={sidebarPinned ? 'Sabitlemeyi kaldır' : 'Menüyü sabitle'}
+    aria-label={sidebarPinned ? 'Sabitlemeyi kaldır' : 'Menüyü sabitle'}
+    aria-pressed={sidebarPinned}
+    onClick={() => setSidebarPinned(!sidebarPinned)}
+  >
+    <Menu size={17}/>
+  </button>
+)}
+{mobile&&<button className="ege-dismiss" aria-label="Menüyü kapat" onClick={onCloseMobileMenu}><X size={20}/></button>}</div>
       <nav aria-label="Ana menü" className="ege-nav-list">
        {itemButton('dashboard')}
        {groups.map(g=>{
@@ -183,6 +208,7 @@ const SideMenu: React.FC<{
           <div id={panel} className="ege-children" hidden={!open}>{items.map(id=>itemButton(id,true))}</div></div>;
        })}
        {itemButton('reports')}
+       <div><button className="ege-item" title="Gelişmiş Yönetim" aria-expanded={expanded==='Gelişmiş Yönetim'} onClick={()=>setExpanded(expanded==='Gelişmiş Yönetim'?'':'Gelişmiş Yönetim')}><Layers size={20}/><span className="ege-caption">Gelişmiş Yönetim</span><ChevronDown size={15} className="ege-chevron"/></button><div className="ege-children" hidden={expanded!=='Gelişmiş Yönetim'}>{advanced.map(({id,label,Icon})=><button key={id} className="ege-child unified-module" onClick={()=>{onCloseMobileMenu();dispatchWorkspace('ultimate',id);}}><Icon size={17}/><span className="ege-caption">{label}</span></button>)}</div></div>
       </nav>
       <button className="ege-nav-account" aria-label="Kullanıcı bilgileri" aria-expanded={showUserSection} onClick={()=>setShowUserSection(!showUserSection)}>
        <span className="ege-initial">{user?.name?.charAt(0)}</span><span className="ege-caption">{user?.name}<small>{getRoleDisplayName()}</small></span></button>
@@ -190,13 +216,18 @@ const SideMenu: React.FC<{
     </>;
   }
   return <>
-    <div className="ege-nav-rail"><aside className="ege-glass-menu ege-nav-desktop">{contents(false)}</aside></div>
+    <div className="ege-nav-rail" data-pinned={sidebarPinned}><aside className="ege-glass-menu ege-nav-desktop">{contents(false)}</aside></div>
     <dialog ref={dialog} id="ege-mobile-navigation" className="ege-glass-menu ege-nav-mobile" aria-label="Gezinme menüsü"
      onCancel={onCloseMobileMenu} onClose={onCloseMobileMenu} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX>r.right||e.clientX<r.left||e.clientY>r.bottom||e.clientY<r.top)onCloseMobileMenu();}}}>{isMobileMenuOpen&&contents(true)}</dialog>
   </>;
 };
 
 export default function Layout({ children, currentPage, onPageChange, inventory }: LayoutProps) {
+  const company=inventory?.company||'';
+  const [shortName,setShortName]=useState('');
+  const [editName,setEditName]=useState(false);
+  const [draft,setDraft]=useState('');
+  useEffect(()=>{try{setShortName(accountStorage.getItem('workspace-name:'+company)||company);}catch{setShortName(company);}},[company]);
   const products=inventory?.products||[];
   const dashboardStats={
     totalMaterials:products.length,
@@ -283,6 +314,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                 <button className="workspace-brand" aria-label="Ege Envanter anasayfa" onClick={()=>onPageChange('dashboard')}>
                   <img src="/ege-envanter.png" alt=""/><strong>Ege Envanter</strong>
                 </button>
+                <span className="unified-company"><span aria-hidden="true">/</span><strong>{shortName||company}</strong>{company&&<button title="Görünen firma adını düzenle" aria-label="Görünen firma adını düzenle" onClick={()=>{setDraft(shortName||company);setEditName(true);}}><Pencil size={14}/></button>}</span>
                 <span className="workspace-location">{catalogPages[currentPage] || ({
                   dashboard:'Anasayfa',profile:'Profil',activities:'Sistem Aktiviteleri',materials:'Malzeme Yönetimi',
                   'stock-count':'Stok Sayımı','stock-issues':'Stok Çıkışları','count-history':'Sayım Geçmişi',
@@ -290,6 +322,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                 } as Record<string,string>)[currentPage]}</span>
               </div>
               <div className="flex items-center space-x-4 workspace-controls">
+                <button className="unified-search" aria-label="Hızlı arama" title="Hızlı arama · Ctrl+K" onClick={()=>{setShowUserMenu(false);setShowNotifications(false);dispatchWorkspace('enhance','search');}}><Search size={20}/></button>
                 {/* Bildirimler */}
                 <div className="relative">
                   <button
@@ -418,7 +451,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                   </button>
                   
                   {showUserMenu && (
-                    <div className="absolute right-0 top-full mt-2 w-56 bg-white backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200 py-2 z-50">
+                    <div className="unified-user-menu absolute right-0 top-full mt-2 w-56 bg-white backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-200 py-2 z-50">
                       <div className="px-4 py-3 border-b border-gray-200">
                         <p className="font-semibold text-gray-900">{user?.name}</p>
                         <p className="text-sm text-gray-600">{user?.email}</p>
@@ -440,6 +473,9 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                           <span>Anasayfa</span>
                         </button>
                         <button className="block w-full px-4 py-2 text-left text-gray-700 hover:bg-gray-50" onClick={()=>{setShowUserMenu(false);setShowProfile(true);}}>Profil</button>
+                        {inventory&&([{id:'workspace',label:'Çalışma sekmeleri ve favori ekle',Icon:Layers},{id:'favorites',label:'Favoriler',Icon:Star},{id:'board',label:'Kanban',Icon:Columns3},{id:'calendar',label:'Takvim',Icon:CalendarDays},{id:'rules',label:'Otomasyon',Icon:Zap},{id:'settings',label:'Görünüm',Icon:Palette},{id:'health',label:'Sistem sağlığı',Icon:Activity},{id:'help',label:'Yardım merkezi',Icon:HelpCircle}]).map(({id,label,Icon})=><button key={id} className="unified-user-item" onClick={()=>{setShowUserMenu(false);dispatchWorkspace('enterprise',id);}}><Icon size={17}/>{label}</button>)}
+                        <button className="unified-user-item" onClick={()=>{setShowUserMenu(false);window.dispatchEvent(new CustomEvent("ege:part2",{detail:"home"}));}}><Layers size={17}/>Premium çalışma merkezi</button><button className="unified-user-item" onClick={()=>{setShowUserMenu(false);window.dispatchEvent(new CustomEvent("ege:part3"));}}><Layers size={17}/>Premium yönetim</button><button className="unified-user-item" onClick={()=>{setShowUserMenu(false);dispatchWorkspace('enhance','theme');}}><Palette size={17}/>Tema</button>
+                        <button className="unified-user-item" onClick={()=>{setShowUserMenu(false);dispatchWorkspace('enhance','alerts');}}><Bell size={17}/>Stok bildirimleri</button>
                         <div className="border-t border-gray-200 my-2"></div>
                         <button
                           onClick={logout}
@@ -455,12 +491,14 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
               </div>
             </div>
           </div>
+          <div className="unified-context"><span>{inventory?.branches.length===1?inventory.branches[0].name:(inventory?.branches.length||0)+' yetkili şube'}</span><span><CalendarDays size={14}/>{new Intl.DateTimeFormat('tr-TR',{dateStyle:'full',timeZone:'Europe/Istanbul'}).format(new Date())}</span></div>
         </header>
 
         {/* Ana İçerik */}
         <main className="flex-1 overflow-x-auto p-0">
           <div className="bg-white min-h-[calc(100vh-12rem)] p-4 lg:p-6">
             {children}
+            {editName&&<Dialog title="Görünen firma adı" close={()=>setEditName(false)}><form className="unified-name-form" onSubmit={e=>{e.preventDefault();const value=draft.trim()||company;try{accountStorage.setItem('workspace-name:'+company,value);setShortName(value);setEditName(false);}catch{setEditName(false);}}}><label>Firma kısa adı<input className="ege-form-field" value={draft} maxLength={60} onChange={e=>setDraft(e.target.value)}/></label><small>Yalnızca bu tarayıcıdaki görünümü değiştirir.</small><button className="ege-btn-primary">Kaydet</button></form></Dialog>}
             {showProfile&&<Dialog title="Profil" close={()=>setShowProfile(false)}><ProfilePage compact/></Dialog>}
           </div>
         </main>

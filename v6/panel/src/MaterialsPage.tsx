@@ -1,4 +1,7 @@
 import {useState} from 'react';
+import {usePreference} from './workspacePreferences';
+import {useSmartTable} from './SmartTable';
+import {ProductDrawer,QuickEdit} from './EnterprisePro';
 import type {Inventory,Product} from './InventoryPanel';
 import {Dialog,ActionForm,Branch,box,button,field,muted,time,states} from './Operations';
 
@@ -16,8 +19,11 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
 }){
  const [page,setPage]=useState(1),[modal,setModal]=useState(''),[selected,setSelected]=useState<Product>();
  const [message,setMessage]=useState('');
+ const [drawer,setDrawer]=useState(''); const [chosen,setChosen]=useState<string[]>([]); const [grid,setGrid]=useState(false);
  const canWrite=data.role!=='employee'&&data.branches.length>0;
- const pages=Math.max(1,Math.ceil(products.length/20)),current=Math.min(page,pages);
+ const smart=useSmartTable(data,products);
+ const [view,setView]=usePreference('premium-material-view','list');
+ const pages=Math.max(1,Math.ceil(smart.rows.length/20)),current=Math.min(page,pages);
  const branchName=(id:string)=>data.branches.find(b=>b.id===id)?.name;
  async function download(template=false){
   try{
@@ -29,18 +35,48 @@ export default function MaterialsPage({data,products,initialBranch,save}:{
    const link=document.createElement('a');link.href=url;link.download=template?'malzeme-sablonu.xlsx':'malzemeler.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }catch{setMessage('Excel dosyası hazırlanamadı.');}
  }
- return <section className={box}>
+ return <section className={box+" ege-materials-panel"}>
   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
    <div className="flex flex-wrap gap-2">{canWrite&&<button className={button} onClick={()=>setModal('new')}>Yeni malzeme</button>}{data.role==='owner'&&<button className={muted} onClick={()=>setModal('schema')}>Malzeme bilgisi ekle</button>}</div>
    <div className="flex flex-wrap gap-2">{canWrite&&<button className={muted} onClick={()=>setModal('import')}>Excel içe aktar</button>}<button className={muted} onClick={()=>download()}>Excel dışa aktar</button></div>
   </div>
   {message&&<p role="status">{message}</p>}
-  <p>{products.length} malzeme</p>
-  <div className="report-scroll"><table className="w-full text-left"><thead><tr>{['Malzeme','Kod','Şube','Depo','Stok','Birim fiyat',...data.customFields.map(f=>f.name)].map(t=><th className="p-2" key={t}>{t}</th>)}</tr></thead>
-   <tbody>{products.slice((current-1)*20,current*20).map(p=><tr className="border-t" key={p.id}>
-    <td><button className="p-2 text-left font-semibold text-cyan-900 underline" onClick={()=>{setSelected(p);if(canWrite)setModal('edit');}}>{p.name}</button></td><td className="p-2">{p.sku}</td><td className="p-2">{branchName(p.branch)}</td><td className="p-2">{data.warehouses.find(w=>w.id===p.warehouse)?.name}</td><td className="p-2">{p.quantity} {p.unit||'Adet'}</td><td className="p-2">{currency(p.price)}</td>{data.customFields.map(f=><td className="p-2" key={f.id}>{p.custom?.[f.id]||'—'}</td>)}
-   </tr>)}</tbody></table></div>
-  <nav aria-label="Malzeme sayfaları" className="mt-3 flex flex-wrap gap-2">
+  {smart.toolbar}
+  <label className="ege-view-select">Görünüm <select value={view} onChange={e=>setView(e.target.value)}><option value="list">Liste</option><option value="compact">Kompakt</option><option value="cards">Kartlar</option></select></label>
+  <div className="pro-tools"><button onClick={()=>setGrid(!grid)}>Hızlı düzenleme: {grid?'Açık':'Kapalı'}</button><button onClick={()=>setChosen(smart.rows.slice((current-1)*20,current*20).map(p=>p.id))}>Sayfayı seç</button><button onClick={()=>setChosen([])}>Seçimi temizle</button><span>{chosen.length} seçili</span><button disabled={!chosen.length} onClick={()=>{const rows=products.filter(p=>chosen.includes(p.id)); const text=rows.map(p=>[p.name,p.sku,p.quantity].join('\t')).join('\n'); navigator.clipboard.writeText(text).then(()=>setMessage('Seçim kopyalandı.')).catch(()=>setMessage('Kopyalama başarısız.'));}}>Seçimi kopyala</button></div>
+  {drawer&&<ProductDrawer data={data} id={drawer} close={()=>setDrawer('')} edit={canWrite?p=>{setDrawer('');setSelected(p);setModal('edit');}:undefined}/>}
+
+   <div className="ege-table-summary">
+    <strong>Malzeme listesi</strong>
+    <span>{smart.rows.length} / {products.length} malzeme</span>
+   </div>
+   {view==='cards'?<div className="ege-premium-products">{smart.rows.slice((current-1)*20,current*20).map(p=><button key={p.id} onClick={()=>setDrawer(p.id)}><small>{p.sku}</small><strong>{p.name}</strong><span>{p.quantity} {p.unit||'Adet'}</span><span>{currency(p.price)}</span></button>)}</div>:<div className={'report-scroll '+(view==='compact'?'ege-compact':'')}>
+    <table className="w-full text-left ege-enterprise-table">
+     <thead><tr><th>Seç</th>{smart.visible.map(c=>
+      <th key={c.key} scope="col" data-pin={smart.pinned&&c.key==='name'} draggable onDragStart={e=>e.dataTransfer.setData('text/plain',c.key)} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();smart.reorder(e.dataTransfer.getData('text/plain'),c.key);}}
+       aria-sort={smart.sort.key===c.key?
+        (smart.sort.direction===1?'ascending':'descending'):'none'}>
+       <button className="ege-sort-button" onClick={()=>{
+        smart.changeSort(c.key);setPage(1);
+       }}>{c.label} {smart.sort.key===c.key?
+        (smart.sort.direction===1?'↑':'↓'):'↕'}</button>
+      </th>
+     )}</tr></thead>
+     <tbody>{smart.rows.slice((current-1)*20,current*20).map(p=>
+      <tr className="border-t" key={p.id} onContextMenu={e=>{e.preventDefault();window.dispatchEvent(new CustomEvent("ege:part3",{detail:p.id}));}}><td><input aria-label={p.name+" seç"} type="checkbox" checked={chosen.includes(p.id)} onChange={e=>setChosen(old=>e.target.checked?[...old,p.id]:old.filter(id=>id!==p.id))}/></td>
+       {smart.visible.map(c=><td key={c.key} data-pin={smart.pinned&&c.key==='name'} className="p-2">
+        {c.key==='name'?
+         <button className="font-semibold text-left" onClick={()=>{
+          setDrawer(p.id);
+         }}>{p.name}</button>:
+         grid&&canWrite&&c.key==='price'?<QuickEdit key={p.id+":"+p.price} product={p} save={save}/>:c.render?c.render(p):c.value(p)}
+       </td>)}
+      </tr>
+     )}</tbody>
+    </table>
+    {!smart.rows.length&&<p className="p-4">Eşleşen malzeme bulunamadı.</p>}
+   </div>}
+   <nav aria-label="Malzeme sayfaları" className="mt-3 flex flex-wrap gap-2">
    <button className={muted} disabled={current===1} onClick={()=>setPage(current-1)}>Önceki</button>
    <label>Sayfa <select className={muted} value={current} onChange={e=>setPage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i}>{i+1}</option>)}</select> / {pages}</label>
    <button className={muted} disabled={current===pages} onClick={()=>setPage(current+1)}>Sonraki</button>

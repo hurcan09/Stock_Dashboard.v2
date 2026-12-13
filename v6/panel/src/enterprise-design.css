@@ -1,0 +1,1541 @@
+﻿/* EGE ENVANTER - Enterprise Design V1 */
+
+.stock-shell {
+    background: #f5f6f7;
+    color: #223548;
+}
+
+.stock-shell main > div {
+    background: #f5f6f7;
+}
+
+.stock-shell[data-home="true"] main > div {
+    background: #f5f6f7;
+}
+
+.workspace-home {
+    max-width: 1600px;
+    gap: 20px;
+}
+
+.workspace-hero {
+    border-radius: 14px;
+    padding: clamp(20px, 3vw, 36px);
+    background: linear-gradient(110deg, #103854, #087c89);
+    box-shadow: 0 4px 16px #10385412;
+}
+
+.workspace-hero h1 {
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    letter-spacing: -0.035em;
+}
+
+.workspace-metrics button {
+    background: #ffffff;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    min-height: 140px;
+    box-shadow: 0 2px 6px #10385408;
+    transition: transform .18s ease,
+                box-shadow .18s ease,
+                border-color .18s ease;
+}
+
+.workspace-metrics strong {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.stock-shell[data-home="true"] .workspace-columns section {
+    background: #ffffff;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px #10385408;
+    backdrop-filter: none;
+}
+
+.workspace-columns h2 {
+    font-size: 1rem;
+    font-weight: 650;
+    color: #223548;
+}
+
+.stock-shell header.ege-topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #dce3e9;
+    box-shadow: 0 2px 6px #10385408;
+}
+
+.workspace-location {
+    color: #526579;
+    border-color: #dce3e9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .workspace-metrics button:hover {
+        transform: translateY(-3px);
+        border-color: #087c89;
+        box-shadow: 0 8px 20px #10385412;
+    }
+}
+
+@media (max-width: 740px) {
+    .workspace-home {
+        gap: 12px;
+    }
+
+    .workspace-metrics button {
+        min-height: 110px;
+        padding: 12px 8px;
+    }
+
+    .workspace-metrics strong {
+        font-size: 1.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-metrics button {
+        transition: none;
+    }
+
+    .workspace-metrics button:hover {
+        transform: none;
+    }
+}
+
+/* Enterprise Design - Priority Rules */
+
+.stock-shell[data-home="true"] {
+    background: #f5f6f7 !important;
+}
+
+.stock-shell[data-home="true"] main > div {
+    background: #f5f6f7 !important;
+}
+
+.stock-shell header.ege-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #dce3e9 !important;
+}
+
+.stock-shell .workspace-metrics button {
+    background: #ffffff !important;
+    border: 1px solid #dce3e9 !important;
+    border-radius: 12px !important;
+}
+
+.stock-shell .workspace-columns section {
+    background: #ffffff !important;
+    border: 1px solid #dce3e9 !important;
+}
+
+.stock-shell .workspace-hero {
+    padding: clamp(20px, 3vw, 36px) !important;
+    border-radius: 14px !important;
+}
+
+.stock-shell .workspace-hero h1 {
+    font-size: clamp(1.7rem, 3vw, 2.5rem) !important;
+}
+
+.stock-shell .ege-menu-trigger {
+    color: #103854;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .ege-nav-desktop:hover,
+    .ege-nav-desktop:has(:focus-visible) {
+        width: 280px !important;
+    }
+
+    .ege-nav-desktop .ege-caption {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ege-nav-desktop .ege-chevron {
+        flex-shrink: 0;
+    }
+}
+
+/* EGE ENVANTER - Linear Navigation */
+
+.ege-glass-menu {
+    background: linear-gradient(165deg, #103854, #102d42);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px #10385418;
+    font-size: 14px;
+}
+
+.ege-item,
+.ege-child {
+    border-radius: 7px;
+    transition: background-color .16s ease,
+                color .16s ease;
+}
+
+.ege-item {
+    min-height: 44px;
+}
+
+.ege-item:hover,
+.ege-child:hover {
+    background: #ffffff12;
+}
+
+.ege-item[aria-current],
+.ege-item[data-current=true],
+.ege-child[aria-current] {
+    background: #087c8955;
+    color: #ffffff;
+}
+
+.ege-children {
+    border-left: 1px solid #ffffff30;
+    margin-left: 23px;
+}
+
+.ege-child {
+    min-height: 38px;
+    font-size: 13px;
+}
+
+.ege-pin {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px !important;
+    height: 30px;
+    border-radius: 6px;
+    color: #b9e2e7;
+}
+
+.ege-pin:hover,
+.ege-pin[aria-pressed="true"] {
+    background: #ffffff20;
+    color: white;
+}
+
+.ege-glass-menu button:focus-visible {
+    outline: 2px solid #6bcbd4;
+    outline-offset: -2px;
+}
+
+@media (min-width: 1024px) and (hover:hover) and (pointer:fine) {
+
+    .ege-nav-rail {
+        transition: flex-basis .22s ease;
+    }
+
+    .ege-nav-desktop {
+        transition: width .22s ease;
+    }
+
+    .ege-nav-desktop:hover,
+    .ege-nav-desktop:has(:focus-visible) {
+        width: 280px !important;
+    }
+
+    .ege-nav-rail[data-pinned="true"] {
+        flex-basis: 296px;
+    }
+
+    .ege-nav-rail[data-pinned="true"] .ege-nav-desktop {
+        width: 280px !important;
+    }
+
+    .ege-nav-rail[data-pinned="true"] .ege-caption {
+        display: block !important;
+    }
+
+    .ege-nav-rail[data-pinned="true"] .ege-pin {
+        display: grid !important;
+    }
+
+    .ege-nav-rail[data-pinned="true"] .ege-chevron {
+        display: block !important;
+    }
+
+    .ege-nav-rail[data-pinned="true"] .ege-children:not([hidden]) {
+        display: block !important;
+    }
+
+    .ege-nav-desktop .ege-caption {
+        min-width: 0;
+    }
+
+    .ege-nav-desktop .ege-chevron {
+        flex-shrink: 0;
+    }
+}
+
+.ege-children[hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ege-nav-rail,
+    .ege-nav-desktop,
+    .ege-item,
+    .ege-child {
+        transition: none !important;
+    }
+}
+
+
+/* EGE ENVANTER - Sidebar Layout Fix */
+
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+
+    .ege-nav-rail {
+        flex: 0 0 80px;
+        transition: flex-basis .24s ease;
+    }
+
+    .ege-nav-rail[data-pinned="true"] {
+        flex: 0 0 296px !important;
+    }
+
+    .ege-nav-desktop {
+        width: 62px;
+        transition: width .24s ease;
+    }
+
+    .ege-nav-desktop:hover,
+    .ege-nav-desktop:has(:focus-visible),
+    .ege-nav-rail[data-pinned="true"] .ege-nav-desktop {
+        width: 280px !important;
+    }
+
+    .ege-nav-brand {
+        gap: 10px;
+    }
+
+    .ege-nav-brand .ege-caption:not(.ege-pin) {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ege-nav-desktop .ege-item {
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 14px;
+    }
+
+    .ege-nav-desktop .ege-child {
+        font-size: 13px;
+        min-height: 38px;
+    }
+
+    .ege-nav-desktop .ege-caption {
+        white-space: nowrap;
+    }
+
+    .ege-nav-desktop .ege-pin {
+        flex: 0 0 30px !important;
+        margin-left: auto;
+    }
+
+    .ege-nav-desktop .ege-pin[aria-pressed="true"] {
+        background: #087c89;
+        color: #ffffff;
+    }
+
+    .stock-shell > :not(.ege-nav-rail):not(dialog) {
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .ege-nav-rail,
+    .ege-nav-desktop {
+        transition: none !important;
+    }
+}
+
+
+/* EGE ENVANTER - Enterprise Topbar */
+
+.stock-shell header.ege-topbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #dce3e9 !important;
+    box-shadow: none !important;
+    backdrop-filter: none;
+}
+
+.workspace-brand {
+    color: #103854;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    gap: 12px;
+}
+
+.workspace-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    box-shadow: none;
+}
+
+.workspace-location {
+    color: #526579;
+    font-size: 14px;
+    font-weight: 500;
+    border-left: 1px solid #dce3e9;
+    padding-left: 18px;
+}
+
+.workspace-controls {
+    gap: 12px;
+}
+
+.workspace-controls button {
+    transition: background-color .18s ease,
+                box-shadow .18s ease;
+}
+
+.workspace-controls button:hover {
+    box-shadow: 0 0 0 3px #087c8918;
+}
+
+.workspace-controls button:focus-visible {
+    outline: 2px solid #087c89;
+    outline-offset: 3px;
+}
+
+@media (max-width:740px) {
+    .workspace-brand {
+        font-size: 14px;
+        gap: 8px;
+    }
+
+    .workspace-brand img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .workspace-controls {
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .workspace-controls button {
+        transition: none;
+    }
+}
+
+
+/* EGE ENVANTER - Stripe Dashboard */
+
+.workspace-home {
+    gap: 22px;
+}
+
+.workspace-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px;
+}
+
+.workspace-metrics button {
+    position: relative;
+    text-align: left;
+    min-width: 0;
+    min-height: 165px !important;
+    padding: 22px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 8px #10385408 !important;
+}
+
+.workspace-metrics button strong {
+    font-size: clamp(19px, 2vw, 32px) !important;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+    color: #103854;
+}
+
+.workspace-metrics .metric-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.workspace-metrics button:nth-child(1) .metric-icon {
+    background: #e5f3ed;
+    color: #16845b;
+}
+
+.workspace-metrics button:nth-child(2) .metric-icon {
+    background: #e1f5f4;
+    color: #087c89;
+}
+
+.workspace-metrics button:nth-child(3) .metric-icon {
+    background: #e8efff;
+    color: #0057d2;
+}
+
+.workspace-metrics button:nth-child(4) .metric-icon {
+    background: #fff2dc;
+    color: #b7791f;
+}
+
+.workspace-metrics .metric-arrow {
+    color: #8496a5;
+}
+
+.workspace-metrics button:hover {
+    border-color: #087c89 !important;
+    box-shadow: 0 6px 18px #10385412 !important;
+}
+
+.ege-planned-counts {
+    min-height: 270px;
+    padding: 22px !important;
+}
+
+.ege-empty-count {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    min-height: 185px;
+    color: #64748b;
+}
+
+.ege-empty-count svg {
+    color: #087c89;
+}
+
+.ege-empty-count strong {
+    color: #223548;
+    font-size: 14px;
+}
+
+.ege-empty-count span {
+    font-size: 13px;
+}
+
+.workspace-aside {
+    display: grid;
+    gap: 14px;
+}
+
+.workspace-aside section {
+    padding: 20px !important;
+}
+
+.workspace-aside section h2 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 1200px) {
+    .workspace-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 740px) {
+    .workspace-metrics {
+        gap: 10px;
+    }
+
+    .workspace-metrics button {
+        padding: 14px !important;
+        min-height: 125px !important;
+    }
+
+    .workspace-metrics button strong {
+        font-size: 20px !important;
+    }
+
+    .ege-planned-counts {
+        min-height: 220px;
+        padding: 14px !important;
+    }
+
+    .workspace-aside section {
+        padding: 14px !important;
+    }
+}
+
+
+/* EGE ENVANTER - SAP Enterprise Tables */
+
+.ege-materials-panel {
+    background: #ffffff;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    padding: 22px !important;
+    box-shadow: 0 2px 8px #10385406;
+}
+
+.ege-table-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    border-top: 1px solid #e5eaf0;
+}
+
+.ege-table-summary strong {
+    font-size: 18px;
+    font-weight: 650;
+    color: #223548;
+}
+
+.ege-table-summary span {
+    background: #edf3f6;
+    color: #526579;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.ege-materials-panel .report-scroll {
+    border: 1px solid #dce3e9;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.ege-enterprise-table,
+.report-table-wrap table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.ege-enterprise-table {
+    min-width: 850px;
+}
+
+.ege-enterprise-table thead th,
+.report-table-wrap thead th {
+    background: #f5f6f7 !important;
+    color: #354a5f !important;
+    font-weight: 650;
+    font-size: 13px;
+    padding: 15px 16px !important;
+    border-bottom: 1px solid #dce3e9;
+    white-space: nowrap;
+}
+
+.ege-enterprise-table tbody td,
+.report-table-wrap tbody td {
+    padding: 14px 16px !important;
+    border-bottom: 1px solid #e8edf2;
+    color: #223548;
+    vertical-align: middle;
+}
+
+.ege-enterprise-table tbody tr,
+.report-table-wrap tbody tr {
+    background: #ffffff;
+    transition: background-color .15s ease;
+}
+
+.ege-enterprise-table tbody tr:nth-child(even),
+.report-table-wrap tbody tr:nth-child(even) {
+    background: #fafbfc;
+}
+
+.ege-enterprise-table tbody tr:hover,
+.report-table-wrap tbody tr:hover {
+    background: #edf7f8 !important;
+}
+
+.ege-enterprise-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ege-enterprise-table td:first-child button {
+    color: #087c89;
+    text-decoration: none;
+    font-weight: 650;
+    padding: 0 !important;
+}
+
+.ege-enterprise-table td:first-child button:hover {
+    text-decoration: underline;
+}
+
+.ege-stock-normal,
+.ege-stock-critical {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ege-stock-normal {
+    background: #e5f5ec;
+    color: #16734a;
+}
+
+.ege-stock-critical {
+    background: #fce8e8;
+    color: #b42318;
+}
+
+.ege-price-cell {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ege-enterprise-table th:nth-child(5),
+.ege-enterprise-table th:nth-child(6),
+.ege-enterprise-table td:nth-child(5),
+.ege-enterprise-table td:nth-child(6) {
+    text-align: right;
+}
+
+.ege-materials-panel nav {
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 14px;
+    gap: 12px;
+}
+
+.ege-materials-panel button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.report-filters {
+    background: #ffffff !important;
+    border: 1px solid #dce3e9 !important;
+    border-radius: 10px !important;
+    padding: 18px !important;
+    gap: 14px !important;
+}
+
+.report-filters label {
+    color: #354a5f;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-filters input,
+.report-filters select {
+    min-height: 42px;
+    background: #ffffff;
+    border: 1px solid #cbd5df;
+    border-radius: 7px;
+    color: #223548;
+    padding: 9px 12px;
+}
+
+.report-filters input:focus,
+.report-filters select:focus {
+    outline: 2px solid #087c8930;
+    border-color: #087c89;
+}
+
+@media (max-width:740px) {
+    .ege-materials-panel {
+        padding: 12px !important;
+    }
+
+    .ege-table-summary strong {
+        font-size: 15px;
+    }
+
+    .ege-enterprise-table tbody td {
+        padding: 12px !important;
+    }
+
+    .report-filters {
+        padding: 12px !important;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .ege-enterprise-table tbody tr,
+    .report-table-wrap tbody tr {
+        transition: none;
+    }
+}
+
+
+/* EGE ENVANTER - Enterprise Forms */
+
+.stock-shell .report-filters {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+    gap: 16px !important;
+    padding: 20px !important;
+}
+
+.stock-shell .report-filters label {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #354a5f;
+}
+
+.stock-shell .report-filters input,
+.stock-shell .report-filters select,
+.ege-form-field {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px !important;
+    border: 1px solid #cbd5df !important;
+    border-radius: 8px !important;
+    background: #ffffff;
+    color: #223548;
+    font-size: 14px;
+    transition: border-color .16s ease,
+                box-shadow .16s ease;
+}
+
+.ege-form-field::placeholder,
+.report-filters input::placeholder {
+    color: #8492a0;
+}
+
+.ege-form-field:focus,
+.stock-shell .report-filters input:focus,
+.stock-shell .report-filters select:focus {
+    border-color: #087c89 !important;
+    outline: none;
+    box-shadow: 0 0 0 3px #087c8920;
+}
+
+.ege-form-field:disabled {
+    background: #f1f3f5;
+    cursor: not-allowed;
+    opacity: .7;
+}
+
+.ege-action-form {
+    gap: 18px !important;
+}
+
+.ege-action-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #354a5f;
+}
+
+.ege-btn-primary,
+.ege-btn-secondary {
+    min-height: 42px;
+    border-radius: 8px !important;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color .16s ease,
+                box-shadow .16s ease;
+}
+
+.ege-btn-primary {
+    background: #087c89 !important;
+    color: #ffffff !important;
+    border: 1px solid transparent;
+}
+
+.ege-btn-primary:hover:not(:disabled) {
+    background: #066571 !important;
+    box-shadow: 0 3px 8px #087c8920;
+}
+
+.ege-btn-secondary {
+    background: #ffffff;
+    border: 1px solid #cbd5df;
+    color: #354a5f;
+}
+
+.ege-btn-secondary:hover:not(:disabled) {
+    background: #edf5f7;
+    border-color: #087c89;
+}
+
+.ege-btn-primary:focus-visible,
+.ege-btn-secondary:focus-visible {
+    outline: 2px solid #087c89;
+    outline-offset: 3px;
+}
+
+.ege-btn-primary:disabled,
+.ege-btn-secondary:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Modal windows */
+
+dialog.ege-modal {
+    width: min(760px, calc(100vw - 32px));
+    max-height: 88dvh;
+    background: #ffffff;
+    border: 1px solid #dce3e9;
+    border-radius: 14px;
+    color: #223548;
+    box-shadow: 0 20px 60px #10385430;
+}
+
+dialog.ege-modal::backdrop {
+    background: #102d4266;
+    backdrop-filter: blur(3px);
+}
+
+.ege-modal .report-dialog-body {
+    padding: 24px;
+    gap: 22px;
+}
+
+.ege-modal header {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ege-modal header h2 {
+    color: #103854;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ege-modal header button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    background: #f1f4f6;
+    color: #526579;
+    border-radius: 8px;
+}
+
+.ege-modal header button:hover {
+    background: #e2e8f0;
+    color: #103854;
+}
+
+@media (max-width: 740px) {
+    .stock-shell .report-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 12px !important;
+        gap: 12px !important;
+    }
+
+    .ege-modal .report-dialog-body {
+        padding: 16px;
+    }
+
+    .ege-modal header h2 {
+        font-size: 17px;
+    }
+
+    .ege-form-field,
+    .stock-shell .report-filters input,
+    .stock-shell .report-filters select {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .stock-shell .report-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ege-form-field,
+    .ege-btn-primary,
+    .ege-btn-secondary,
+    .report-filters input,
+    .report-filters select {
+        transition: none;
+    }
+}
+
+
+/* EGE ENVANTER - Enterprise Analytics */
+
+.report-area {
+    gap: 20px;
+    color: #223548;
+}
+
+.report-area .report-title {
+    background: linear-gradient(110deg, #103854, #087c89);
+    border-radius: 12px;
+    padding: 22px 24px;
+}
+
+.report-area .report-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ege-report-metric {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 145px;
+    padding: 22px !important;
+    background: #ffffff;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #10385408;
+    transition: transform .18s ease,
+                border-color .18s ease,
+                box-shadow .18s ease;
+}
+
+.ege-report-metric > span {
+    color: #526579;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ege-report-metric > strong {
+    color: #103854;
+    font-size: clamp(20px, 2vw, 30px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.ege-report-metric > small {
+    color: #087c89;
+    font-size: 12px;
+}
+
+.ege-report-metric::after {
+    content: '↗';
+    position: absolute;
+    top: 15px;
+    right: 16px;
+    color: #8496a5;
+}
+
+.ege-report-metric[data-metric="Stok değeri"],
+.ege-report-metric[data-metric="Fatura toplamı"] {
+    border-top: 3px solid #087c89;
+}
+
+.ege-report-metric[data-metric="Kritik stok"] {
+    border-top: 3px solid #d97706;
+}
+
+.ege-report-metric:hover {
+    transform: translateY(-2px);
+    background: #ffffff !important;
+    border-color: #087c89;
+    box-shadow: 0 6px 18px #10385412;
+}
+
+.report-area .report-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ege-chart-card {
+    min-width: 0;
+    min-height: 340px;
+    padding: 24px !important;
+    border: 1px solid #dce3e9;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px #10385408;
+}
+
+.ege-chart-card h2 {
+    font-size: 17px;
+    font-weight: 650;
+    color: #223548;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.ege-chart-card .report-scroll {
+    max-width: 100%;
+    padding: 10px 0;
+    overflow-x: auto;
+}
+
+.ege-chart-card svg text {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.ege-chart-bar {
+    transition: opacity .18s ease;
+}
+
+.ege-chart-bar:hover {
+    opacity: .72;
+}
+
+.ege-chart-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: #526579;
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+.ege-chart-detail select {
+    max-width: 100%;
+    border: 1px solid #cbd5df;
+    border-radius: 8px;
+    min-height: 40px;
+    padding: 8px 12px;
+}
+
+.ege-chart-card > strong {
+    display: block;
+    margin-top: 12px;
+    color: #103854;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ege-chart-card > p {
+    padding: 40px 16px;
+    text-align: center;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px dashed #dce3e9;
+    border-radius: 10px;
+}
+
+.report-area .report-filters button {
+    min-height: 44px;
+    border: 1px solid #cbd5df;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #354a5f;
+    font-weight: 600;
+}
+
+.report-area .report-filters button:hover {
+    background: #edf5f7;
+    border-color: #087c89;
+}
+
+.report-area .report-dialog {
+    width: min(1000px, calc(100vw - 32px));
+    border: 1px solid #dce3e9;
+    border-radius: 14px;
+}
+
+.report-area .report-dialog-body {
+    padding: 24px;
+    gap: 18px;
+}
+
+.report-area .report-dialog header {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #dce3e9;
+}
+
+.report-area .report-dialog h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+@media (max-width:1200px) {
+    .report-area .report-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-area .report-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width:740px) {
+    .report-area {
+        gap: 12px;
+    }
+
+    .report-area .report-metrics {
+        gap: 10px;
+    }
+
+    .ege-report-metric {
+        padding: 14px !important;
+        min-height: 125px;
+    }
+
+    .ege-report-metric > strong {
+        font-size: 20px;
+    }
+
+    .ege-report-metric > span {
+        font-size: 12px;
+    }
+
+    .ege-chart-card {
+        padding: 14px !important;
+        min-height: 280px;
+    }
+
+    .report-area .report-dialog-body {
+        padding: 14px;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .ege-report-metric,
+    .ege-chart-bar {
+        transition: none;
+    }
+
+    .ege-report-metric:hover {
+        transform: none;
+    }
+}
+
+
+/* EGE ENVANTER V6 - MOBILE ENTERPRISE */
+
+@media (max-width: 1023px) {
+
+    .stock-shell {
+        min-width: 0;
+        width: 100%;
+        background: #f4f6f8;
+    }
+
+    .stock-shell > div.flex-1 {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .stock-shell .ege-nav-rail {
+        display: none;
+    }
+
+    .stock-shell header.ege-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: #ffffff;
+        border-bottom: 1px solid #dce3e9;
+        box-shadow: 0 2px 8px #10385408;
+    }
+
+    .ege-topbar > div {
+        padding: 8px 12px;
+    }
+
+    .ege-topbar > div > div {
+        min-height: 48px;
+        gap: 8px;
+    }
+
+    .ege-topbar > div > div > div:first-child {
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .stock-shell .ege-menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        padding: 8px;
+        color: #103854;
+        background: #edf4f6;
+        border-radius: 10px;
+    }
+
+    .workspace-brand {
+        min-width: 0;
+        gap: 6px;
+        font-size: 15px;
+    }
+
+    .workspace-brand img {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+    }
+
+    .workspace-brand strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .workspace-location {
+        display: none;
+    }
+
+    .workspace-controls {
+        flex-shrink: 0;
+        gap: 6px;
+    }
+
+    .workspace-controls > * {
+        margin: 0 !important;
+    }
+
+    .workspace-controls > div > button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 6px;
+    }
+
+    /* MOBILE NAVIGATION */
+
+    .stock-shell .ege-nav-mobile {
+        position: fixed;
+        inset: 0 auto 0 0;
+        margin: 0;
+        width: min(320px, 88vw);
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0 18px 18px 0;
+        background: linear-gradient(
+            160deg, #103854, #09253e
+        );
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .stock-shell .ege-nav-mobile[open] {
+        display: flex;
+        animation: egeMobileSlide .24s ease-out;
+    }
+
+    .ege-nav-mobile .ege-nav-brand {
+        min-height: 72px;
+        padding: 14px;
+    }
+
+    .ege-nav-mobile .ege-nav-list {
+        padding: 12px;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .ege-nav-mobile .ege-item {
+        min-height: 48px;
+        font-size: 14px;
+    }
+
+    .ege-nav-mobile .ege-child {
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .ege-nav-mobile .ege-caption {
+        display: block;
+    }
+
+    .ege-nav-mobile .ege-chevron {
+        display: inline-block;
+    }
+
+    /* MAIN CONTENT */
+
+    .stock-shell main {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .stock-shell main > div {
+        padding: 12px;
+        min-width: 0;
+    }
+
+    .workspace-home {
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .workspace-hero {
+        padding: 22px 18px;
+        border-radius: 14px;
+    }
+
+    .workspace-hero h1 {
+        font-size: clamp(23px, 5vw, 32px);
+        line-height: 1.2;
+    }
+
+    .workspace-hero p,
+    .workspace-hero div {
+        flex-wrap: wrap;
+    }
+
+    .stock-shell .workspace-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .workspace-metrics button {
+        min-width: 0;
+        min-height: 120px;
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .workspace-metrics strong {
+        font-size: clamp(18px, 4.6vw, 26px);
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .workspace-metrics .metric-arrow {
+        display: none;
+    }
+
+    .workspace-columns {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    /* TABLES AND REPORTS */
+
+    .ege-materials-panel,
+    .report-area,
+    .ege-chart-card {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .ege-materials-panel .overflow-x-auto,
+    .material-table-wrapper,
+    .ege-chart-card .report-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .report-area .report-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-area .report-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .ege-report-metric {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-area .report-dialog {
+        max-width: calc(100vw - 20px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+    }
+
+    /* TOUCH CONTROLS */
+
+    .stock-shell main input:not([type=checkbox]):not([type=radio]),
+    .stock-shell main select,
+    .stock-shell main textarea {
+        font-size: 16px;
+        min-height: 44px;
+        max-width: 100%;
+    }
+
+    .stock-shell main button {
+        min-height: 44px;
+    }
+
+    /* FOOTER */
+
+    .stock-shell .labs-footer {
+        padding: 16px 12px;
+        gap: 14px;
+    }
+
+    .labs-metrics {
+        min-width: 0;
+        gap: 10px;
+    }
+
+    .labs-metrics dd {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .workspace-brand {
+        font-size: 13px;
+    }
+
+    .workspace-brand img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .ege-topbar > div {
+        padding-inline: 6px;
+    }
+
+    .workspace-metrics button {
+        padding: 10px;
+    }
+
+    .stock-shell .report-metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+}
+
+@keyframes egeMobileSlide {
+    from {
+        transform: translateX(-100%);
+        opacity: .5;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stock-shell .ege-nav-mobile[open] {
+        animation: none;
+    }
+}
+

@@ -1,4 +1,4 @@
-import CatalogPage,{catalogPages,type Catalog} from './CatalogPage';
+﻿import CatalogPage,{catalogPages,type Catalog} from './CatalogPage';
 import StockIssues, { type Movement } from './StockIssues';
 import MaterialsPage from './MaterialsPage';
 import CountWorkflow from './CountWorkflow';
@@ -81,8 +81,8 @@ function TeamPanel({data,settings,reload}:{data:Inventory;settings:boolean;reloa
     }}><Field name="email" label="E-posta" type="email" value={view.email}/><Field name="currentPassword" label="Mevcut şifre" type="password"/><Field name="password" label="Yeni şifre (isteğe bağlı)" type="password" required={false}/><p className="text-sm">Güncellemeden sonra yeniden giriş yapman gerekir.</p></Form>}
   </div>;
 }
-export default function InventoryPanel({page,data,reload,task,startTask,navigate}:{navigate:(page:string)=>void;page:string;data:Inventory;reload:()=>Promise<void>;task?:Task;startTask:(t:Task)=>void}) {
-  const [filter,setFilter]=useState(''),[search,setSearch]=useState('');
+export default function InventoryPanel({page,data,reload,task,startTask,navigate,initialSearch=''}:{initialSearch?:string;navigate:(page:string)=>void;page:string;data:Inventory;reload:()=>Promise<void>;task?:Task;startTask:(t:Task)=>void}) {
+  const [filter,setFilter]=useState(''),[search,setSearch]=useState(initialSearch);
   const [mode,setMode]=useState('day'),[period,setPeriod]=useState('');
   const visible=(id:string)=>!filter||id===filter;
   const branch=(id:string)=>data.branches.find(b=>b.id===id)?.name||'';
@@ -110,3 +110,5 @@ export default function InventoryPanel({page,data,reload,task,startTask,navigate
     {page==='invoices'&&<InvoicePage data={data} invoices={invoices} initialBranch={filter} onSave={payload=>save('invoices',payload)}/>}
   </div>;
 }
+
+

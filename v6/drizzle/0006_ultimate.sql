@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS v6_ultimate(company TEXT NOT NULL,product TEXT NOT NULL,metadata TEXT NOT NULL,PRIMARY KEY(company,product));
+CREATE TABLE IF NOT EXISTS v6_plans(company TEXT PRIMARY KEY,plan TEXT NOT NULL,expires TEXT NOT NULL);

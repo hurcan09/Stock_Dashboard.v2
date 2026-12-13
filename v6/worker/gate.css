@@ -3,3 +3,276 @@
 #google { display:block; text-align:center; margin-top:14px; padding:12px; border:1px solid #b6d3dd; border-radius:10px; color:#103854; font-weight:600; text-decoration:none; }
 #google[hidden], [hidden] { display:none !important; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+/* EGE ENVANTER - Enterprise Authentication */
+
+.welcome {
+    background: radial-gradient(
+        ellipse at 10% 10%,
+        #d9eeee,
+        transparent 55%
+    ), #f5f6f7;
+    padding: 32px;
+}
+
+.gate {
+    width: min(1050px, 100%);
+    min-height: 600px;
+    border: 1px solid #dce3e9;
+    border-radius: 24px;
+    box-shadow: 0 24px 80px #10385418;
+}
+
+.gate .form {
+    padding: 48px;
+    animation: egeFormEnter .4s ease both;
+}
+
+.gate h1 {
+    color: #103854;
+    font-size: 36px;
+    font-weight: 750;
+    letter-spacing: -.04em;
+}
+
+.gate .muted {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+.gate label {
+    color: #354a5f;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 16px;
+    margin-bottom: 7px;
+}
+
+.gate input,
+.gate select {
+    min-height: 48px;
+    border: 1px solid #cbd5df;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #223548;
+    padding: 12px 14px;
+    transition: border-color .2s,
+                box-shadow .2s;
+}
+
+.gate input:focus,
+.gate select:focus {
+    outline: none;
+    border-color: #087c89;
+    box-shadow: 0 0 0 4px #087c8918;
+}
+
+.gate .primary {
+    min-height: 48px;
+    margin-top: 24px;
+    border-radius: 8px;
+    background: linear-gradient(
+        110deg,
+        #103854,
+        #087c89
+    );
+    color: #ffffff;
+    transition: transform .2s,
+                box-shadow .2s;
+}
+
+.gate .primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px #087c8930;
+}
+
+.gate .brand {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    clip-path: none;
+    padding: 40px;
+    background: linear-gradient(
+        145deg,
+        #103854,
+        #087c89
+    );
+    animation: egeBrandEnter .45s ease both;
+}
+
+.gate .brand::before,
+.gate .brand::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 420px;
+    height: 420px;
+    border: 1px solid #ffffff20;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.gate .brand::before {
+    top: -220px;
+    right: -160px;
+    box-shadow: 0 0 0 40px #ffffff08,
+                0 0 0 80px #ffffff06;
+}
+
+.gate .brand::after {
+    bottom: -260px;
+    left: -180px;
+    box-shadow: 0 0 0 40px #ffffff08;
+}
+
+.gate .brand img {
+    width: 100px;
+    border-radius: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px #00000020;
+}
+
+.gate .brand h2 {
+    font-size: 32px;
+    letter-spacing: -.03em;
+}
+
+.gate .brand button {
+    min-width: 170px;
+    min-height: 46px;
+    margin-top: 18px;
+    border-radius: 8px;
+    border: 1px solid #ffffff80;
+    background: #ffffff10;
+    transition: background .2s,
+                transform .2s;
+}
+
+.gate .brand button:hover {
+    background: #ffffff25;
+    transform: translateY(-2px);
+}
+
+.brand-description {
+    max-width: 300px;
+    color: #e0f2f5;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.brand-copyright {
+    margin-top: 30px;
+    color: #ffffffb0;
+    font-size: 12px;
+}
+
+#google {
+    min-height: 48px;
+    border-radius: 8px;
+    border-color: #cbd5df;
+    background: #ffffff;
+    transition: background .2s;
+}
+
+#google:hover {
+    background: #f5f6f7;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 90px;
+}
+
+.gate .password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    width: auto;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 10px;
+    background: transparent;
+    color: #087c89;
+    font-size: 12px;
+}
+
+.gate .msg:not(:empty) {
+    padding: 12px;
+    background: #fff1f0;
+    border: 1px solid #f4caca;
+    border-radius: 8px;
+    color: #a12626;
+}
+
+@keyframes egeFormEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes egeBrandEnter {
+    from { opacity: .65; }
+    to { opacity: 1; }
+}
+
+@media (max-width: 660px) {
+    .welcome {
+        padding: 14px;
+    }
+
+    .gate {
+        min-height: auto;
+        border-radius: 18px;
+    }
+
+    .gate .form {
+        padding: 26px 22px;
+    }
+
+    .gate .brand {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 24px;
+        gap: 10px;
+    }
+
+    .gate .brand img {
+        width: 46px;
+        margin: 0;
+    }
+
+    .gate .brand h2 {
+        font-size: 22px;
+        margin: 0;
+    }
+
+    .gate .brand button {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .brand-description,
+    .brand-copyright {
+        display: none;
+    }
+
+    .gate h1 {
+        font-size: 28px;
+    }
+
+    .gate input,
+    .gate select {
+        font-size: 16px;
+    }
+}
+

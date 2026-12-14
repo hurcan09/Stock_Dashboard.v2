@@ -28,6 +28,10 @@ sqlite.exec(readFileSync(new URL('./drizzle/0005_google.sql',import.meta.url),'u
 
 sqlite.exec(readFileSync(new URL('./drizzle/0006_ultimate.sql',import.meta.url),'utf8'));
 sqlite.exec(readFileSync(new URL('./drizzle/0007_premium.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('./drizzle/0008_industrial.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('./drizzle/0009_connect.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('./drizzle/0010_wms_designer.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('./drizzle/0011_wms_history.sql',import.meta.url),'utf8'));
 const DB = {
   prepare(sql) {
     const statement = sqlite.prepare(sql);
@@ -56,7 +60,7 @@ createServer(async (incoming,outgoing) => {
   try {
     if (incoming.url === '/api/health') {
       outgoing.writeHead(200,{'Content-Type':'application/json'});
-      return outgoing.end(JSON.stringify({service:'Ege Envanter',version:6}));
+      return outgoing.end(JSON.stringify({service:'Ege Envanter',version:7}));
     }
     const chunks = [];
     let length = 0;
@@ -76,7 +80,7 @@ createServer(async (incoming,outgoing) => {
     outgoing.writeHead(response.status,headers);
     outgoing.end(incoming.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
   } catch (error) {
-    console.error('V6 request failed',error.name);
+    console.error('V7 request failed',error.name);
     outgoing.writeHead(500); outgoing.end();
   }
-}).listen(Number(process.env.PORT || 3000),'0.0.0.0',()=>console.log('Ege Envanter V6 hazır'));
+}).listen(Number(process.env.PORT || 3000),'0.0.0.0',()=>console.log('Ege Envanter V7 hazır'));

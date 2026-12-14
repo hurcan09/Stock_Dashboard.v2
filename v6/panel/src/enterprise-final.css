@@ -1,0 +1,19 @@
+/* EGE V7 unified visual layer */
+.stock-shell {font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --ege-accent:#087c89; --ege-border:#dce5ec;}
+.ege-final-tools{background:#fff;border:1px solid var(--ege-border);border-radius:12px;margin:0 0 16px;padding:12px 16px;color:#223548;}
+.ege-final-tools>summary{cursor:pointer;font-weight:650;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;}
+.ege-final-tools>summary::after{content:'+';font-size:22px;color:#087c89}.ege-final-tools[open]>summary::after{content:'−'}
+.ege-final-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px;}
+.ege-final-group{border:1px solid var(--ege-border);border-radius:10px;padding:12px;min-width:0;}
+.ege-final-group>h3{font-size:13px;font-weight:650;color:#087c89;margin:0 0 8px;}
+.ege-final-group>section{margin:0!important;}
+.ege-final-group :is(.iw7,.connect-v7,.intel-v7,.sec-v7)>button,.ege-final-group .ew7-bar>button{background:#edf6f7!important;color:#103854!important;border:1px solid #c8dfe2!important;border-radius:8px!important;padding:10px 14px!important;min-height:40px;text-align:left;font-size:13px;font-weight:600;}
+.ege-final-group:has(.iw7),.ege-final-group:has(.ew7){grid-column:1/-1;}
+.stock-shell .v7-shell{border:1px solid var(--ege-border);border-radius:10px;box-shadow:none;margin-bottom:12px;}
+.stock-shell .v7-top{background:#103854; padding:8px 12px;}
+.stock-shell .v7-tabs{padding:6px 10px;gap:6px;}
+.stock-shell .report-box,.stock-shell .ege-materials-panel,.stock-shell .workspace-metrics button{box-shadow:none!important;border-radius:12px!important;}
+.stock-shell :is(input,select,textarea):focus-visible,.ege-final-tools button:focus-visible{outline:2px solid #087c89;outline-offset:2px;}
+[data-ege-theme="dark"] .ege-final-tools,[data-ege-theme="dark"] .ege-final-group{background:#1b2938;color:#e2e8f0;border-color:#34485c;}
+[data-ege-theme="dark"] .ege-final-group>h3{color:#7dd3da;}
+@media(max-width:740px){.ege-final-grid{grid-template-columns:minmax(0,1fr)}.ege-final-tools{padding:10px}.ege-final-group{padding:10px}.ege-final-group .ew7-bar{flex-wrap:wrap}}

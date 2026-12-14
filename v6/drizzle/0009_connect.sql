@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS v7_connect(company TEXT NOT NULL,id TEXT NOT NULL,name TEXT NOT NULL,provider TEXT NOT NULL,endpoint TEXT NOT NULL,externalSku TEXT NOT NULL,externalQuantity TEXT NOT NULL,created TEXT NOT NULL,author TEXT NOT NULL,PRIMARY KEY(company,id));

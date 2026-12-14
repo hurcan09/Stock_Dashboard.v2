@@ -1,3 +1,7 @@
+import './shell-pro.css';
+import './shell-header-v2.css';
+import {LayoutGrid} from 'lucide-react';
+import './enterprise-final.css';
 import type { Task } from './Operations';
 import { useEffect, useRef, useState } from 'react';
 import Layout from './components/Layout';
@@ -12,6 +16,12 @@ import './premium.css';
 import {AnimatePresence,motion,MotionConfig} from 'framer-motion';
 import PremiumPart2 from './PremiumPart2';
 import PremiumPart3 from './PremiumPart3';
+import EnterpriseV7 from './EnterpriseV7';
+import SecurityV7 from './SecurityV7';
+import IntelligenceV7 from './IntelligenceV7';
+import ConnectV7 from './ConnectV7';
+import IndustrialV7 from './IndustrialV7';
+import WorkspaceV7 from './WorkspaceV7';
 
 function AppContent() {
  const [initialSearch,setInitialSearch]=useState('');
@@ -29,7 +39,7 @@ function AppContent() {
   const lastPage=useRef('');
   useEffect(()=>{if(lastPage.current===page)return;lastPage.current=page;void api('activities',{page}).catch(()=>{});},[page]);
   function navigate(next:string){setInitialSearch('');setTask(undefined);setPage(next);void reload().catch(()=>{});}
-  return <Layout currentPage={page} onPageChange={navigate} inventory={data}>
+  return <Layout currentPage={page} onPageChange={navigate} inventory={data} tools={data&&<details className="ege-final-tools"><summary title="Kurumsal araçlar" aria-label="Kurumsal araçlar"><LayoutGrid size={20}/><span>Uygulamalar</span></summary><div className="ege-final-grid"><section className="ege-final-group"><h3>Çalışma alanı</h3><WorkspaceV7 data={data} page={page} navigate={navigate}/></section><section className="ege-final-group"><h3>Depo ve endüstri</h3><button onClick={()=>navigate('wms-pro')}>Ege WMS ekranını aç</button></section><section className="ege-final-group" hidden={data.role!=='owner'}><h3>ERP ve entegrasyon</h3><ConnectV7 data={data}/></section><section className="ege-final-group" hidden={data.role==='employee'}><h3>Analiz ve karar destek</h3><IntelligenceV7 data={data}/></section><section className="ege-final-group"><h3>Güvenlik ve mobil</h3><SecurityV7 data={data} navigate={navigate}/></section></div></details>}>
     {data&&<UltimatePro data={data} navigate={navigate} search={query=>{navigate('materials');setInitialSearch(query);}}/>}
     {data&&<EnterprisePro data={data} page={page} navigate={navigate}/>}
     <Enhancements data={data} navigate={navigate}
@@ -37,7 +47,13 @@ function AppContent() {
     <PremiumToasts/>
     {data&&<PremiumPart3 data={data}/>}
     {data&&<PremiumPart2 data={data} navigate={navigate} search={query=>{navigate('materials');setInitialSearch(query);}}/>}
-    <MotionConfig reducedMotion="user"><AnimatePresence initial={false} mode="wait"><motion.div key={page} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22,ease:"easeOut"}}>{data?<InventoryPanel initialSearch={initialSearch} key={page+'|'+initialSearch} navigate={navigate} page={page} data={data} reload={reload} task={task} startTask={item=>{setTask(item);setPage('stock-count');}}/>:error?<p role="alert">{error}</p>:<Skeleton/>}</motion.div></AnimatePresence></MotionConfig>
+    {data&&<EnterpriseV7 data={data} page={page} navigate={navigate} reload={reload}/>}
+
+
+
+
+
+    <MotionConfig reducedMotion="user"><AnimatePresence initial={false} mode="wait"><motion.div key={page} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} transition={{duration:.22,ease:"easeOut"}}>{data?(page==='wms-pro'?<IndustrialV7 data={data} navigate={navigate} standalone/>:<InventoryPanel initialSearch={initialSearch} key={page+'|'+initialSearch} navigate={navigate} page={page} data={data} reload={reload} task={task} startTask={item=>{setTask(item);setPage('stock-count');}}/>):error?<p role="alert">{error}</p>:<Skeleton/>}</motion.div></AnimatePresence></MotionConfig>
   </Layout>;
 }
 export default function App(){return <AuthProvider><AppContent/></AuthProvider>;}

@@ -1,4 +1,4 @@
-﻿import { readFile, writeFile, readdir, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, copyFile } from 'node:fs/promises';
 import { resolve, relative, join } from 'node:path';
 import { execSync } from 'node:child_process';
 import { build } from 'esbuild';
@@ -73,5 +73,5 @@ await copyFile(
     'build-v6/app.mjs'
 );
 
-console.log('Ege Envanter V6 guncel paketi hazir.');
+console.log('Ege Envanter V7 guncel paketi hazir.');
 console.log('Paketlenen dosya sayisi:', Object.keys(assets).length);

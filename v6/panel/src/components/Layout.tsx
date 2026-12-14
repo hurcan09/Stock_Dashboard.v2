@@ -44,6 +44,7 @@ interface LayoutProps {
   onPageChange: (page: string) => void;
   children: ReactNode;
   inventory?: Inventory;
+  tools?: ReactNode;
 }
 
 // Statü kartı component'ı
@@ -124,7 +125,7 @@ const SideMenu: React.FC<{
 }> = ({ currentPage, onPageChange, isMobileMenuOpen, onCloseMobileMenu }) => {
   const [showUserSection, setShowUserSection] = useState(false);
   const [sidebarPinned, setSidebarPinned] = useState(
-    () => localStorage.getItem('ege-sidebar-pinned') === 'true'
+    () => localStorage.getItem('ege-sidebar-pinned') !== 'false'
   );
 
   useEffect(() => {
@@ -208,6 +209,7 @@ const SideMenu: React.FC<{
           <div id={panel} className="ege-children" hidden={!open}>{items.map(id=>itemButton(id,true))}</div></div>;
        })}
        {itemButton('reports')}
+       <button className="ege-item" aria-current={currentPage==='wms-pro'?'page':undefined} title="Ege WMS" onClick={()=>select('wms-pro')}><Warehouse size={20}/><span className="ege-caption">Ege WMS</span></button>
        <div><button className="ege-item" title="Gelişmiş Yönetim" aria-expanded={expanded==='Gelişmiş Yönetim'} onClick={()=>setExpanded(expanded==='Gelişmiş Yönetim'?'':'Gelişmiş Yönetim')}><Layers size={20}/><span className="ege-caption">Gelişmiş Yönetim</span><ChevronDown size={15} className="ege-chevron"/></button><div className="ege-children" hidden={expanded!=='Gelişmiş Yönetim'}>{advanced.map(({id,label,Icon})=><button key={id} className="ege-child unified-module" onClick={()=>{onCloseMobileMenu();dispatchWorkspace('ultimate',id);}}><Icon size={17}/><span className="ege-caption">{label}</span></button>)}</div></div>
       </nav>
       <button className="ege-nav-account" aria-label="Kullanıcı bilgileri" aria-expanded={showUserSection} onClick={()=>setShowUserSection(!showUserSection)}>
@@ -222,7 +224,7 @@ const SideMenu: React.FC<{
   </>;
 };
 
-export default function Layout({ children, currentPage, onPageChange, inventory }: LayoutProps) {
+export default function Layout({ children, currentPage, onPageChange, inventory, tools }: LayoutProps) {
   const company=inventory?.company||'';
   const [shortName,setShortName]=useState('');
   const [editName,setEditName]=useState(false);
@@ -316,12 +318,14 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
                 </button>
                 <span className="unified-company"><span aria-hidden="true">/</span><strong>{shortName||company}</strong>{company&&<button title="Görünen firma adını düzenle" aria-label="Görünen firma adını düzenle" onClick={()=>{setDraft(shortName||company);setEditName(true);}}><Pencil size={14}/></button>}</span>
                 <span className="workspace-location">{catalogPages[currentPage] || ({
-                  dashboard:'Anasayfa',profile:'Profil',activities:'Sistem Aktiviteleri',materials:'Malzeme Yönetimi',
+                  dashboard:'Anasayfa','wms-pro':'Ege WMS',profile:'Profil',activities:'Sistem Aktiviteleri',materials:'Malzeme Yönetimi',
                   'stock-count':'Stok Sayımı','stock-issues':'Stok Çıkışları','count-history':'Sayım Geçmişi',
-                  invoices:'Fatura Yönetimi',reports:'Raporlar','company-team':'Şirket ve Ekip',users:'Kullanıcı Yönetimi'
+                  invoices:'Fatura Yönetimi',reports:'Raporlar ve İstatistikler','company-team':'Şirket ve Ekip',users:'Kullanıcı Yönetimi'
                 } as Record<string,string>)[currentPage]}</span>
               </div>
               <div className="flex items-center space-x-4 workspace-controls">
+                {tools}
+                <div id="ege-header-actions"/>
                 <button className="unified-search" aria-label="Hızlı arama" title="Hızlı arama · Ctrl+K" onClick={()=>{setShowUserMenu(false);setShowNotifications(false);dispatchWorkspace('enhance','search');}}><Search size={20}/></button>
                 {/* Bildirimler */}
                 <div className="relative">
@@ -492,6 +496,7 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
             </div>
           </div>
           <div className="unified-context"><span>{inventory?.branches.length===1?inventory.branches[0].name:(inventory?.branches.length||0)+' yetkili şube'}</span><span><CalendarDays size={14}/>{new Intl.DateTimeFormat('tr-TR',{dateStyle:'full',timeZone:'Europe/Istanbul'}).format(new Date())}</span></div>
+          <div id="ege-header-tabs"/>
         </header>
 
         {/* Ana İçerik */}
@@ -502,20 +507,6 @@ export default function Layout({ children, currentPage, onPageChange, inventory 
             {showProfile&&<Dialog title="Profil" close={()=>setShowProfile(false)}><ProfilePage compact/></Dialog>}
           </div>
         </main>
-
-        {/* Footer */}
-        <footer className="labs-footer">
-          <div className="labs-signature">
-            <img src="/ege-envanter.png" width="40" height="40" alt="" />
-            <div><strong>Ege <span>Labs</span></strong><small>© {new Date().getFullYear()} Ege Labs</small></div>
-          </div>
-          <dl className="labs-metrics" aria-label="Stok bilgileri">
-            <div><dt><Package size={15}/>Malzeme</dt><dd>{dashboardStats.totalMaterials}</dd></div>
-            <div data-alert={dashboardStats.criticalStockCount > 0}><dt><AlertTriangle size={15}/>Kritik stok</dt><dd>{dashboardStats.criticalStockCount}</dd></div>
-            <div><dt><Coins size={15}/>Stok değeri</dt><dd>{dashboardStats.totalStockValue.toLocaleString('tr-TR',{style:'currency',currency:'TRY'})}</dd></div>
-          </dl>
-          <div className="labs-account"><strong>{user?.name}</strong><small>{getRoleDisplayName()}</small></div>
-        </footer>
       </div>
 
       {/* Genel Overlay'ler */}

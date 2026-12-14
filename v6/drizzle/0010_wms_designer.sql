@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS v7_wms_locations(company TEXT NOT NULL,id TEXT NOT NULL,warehouse TEXT NOT NULL,parent TEXT NOT NULL,kind TEXT NOT NULL,code TEXT NOT NULL,name TEXT NOT NULL,capacity REAL,unit TEXT NOT NULL,status TEXT NOT NULL,PRIMARY KEY(company,id),UNIQUE(company,warehouse,parent,code));
